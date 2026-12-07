@@ -3,7 +3,7 @@
  * En bana mäts upp en gång till en uppslagstabell (LUT) med punkter var ~4:e px,
  * så att positioner längs banan kan räknas fram snabbt i varje bildruta.
  */
-import { SVG_NS, f2 } from './util.js';
+import { SVG_NS, f2, toDeg } from './util.js';
 
 /*
  * Litet, osynligt SVG-element som bara används för mätning. Att mäta i den stora
@@ -31,10 +31,9 @@ function splitPath(d) {
   const pieces = [];
   let start = null;
   for (const part of parts) {
-    const nums = part
-      .slice(1)
-      .trim()
-      .split(/[\s,]+/);
+    // tal som "-12.5", ".5" eller "1e-3" (även utan mellanrum, t.ex. "10-5")
+    const nums = part.slice(1).match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || [];
+    if (nums.length < 2 || nums.length % 2) return null; // oväntat format: mät banan hel
     if (part[0] !== 'M') {
       if (start === null) return null;
       pieces.push(`M${start} ${part.trim()}`);
@@ -101,7 +100,7 @@ export function posAt(lut, s) {
   return {
     x,
     y,
-    ang: (Math.atan2(P[b * 2 + 1] - P[a * 2 + 1], P[b * 2] - P[a * 2]) * 180) / Math.PI,
+    ang: toDeg(Math.atan2(P[b * 2 + 1] - P[a * 2 + 1], P[b * 2] - P[a * 2])),
   };
 }
 

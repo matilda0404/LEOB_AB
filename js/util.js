@@ -16,7 +16,7 @@ export const toDeg = (rad) => (rad * 180) / Math.PI;
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 /** Enhetsvektor för en vinkel i grader. */
-export const unitVec = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+export const unitVec = (deg) => [Math.cos(toRad(deg)), Math.sin(toRad(deg))];
 
 /** Mjuk 0→1-kurva (smoothstep). */
 export const smoothstep = (t) => t * t * (3 - 2 * t);
@@ -38,7 +38,7 @@ let heldEdges = null;
 
 /** Läser kanterna nu och återanvänder dem tills releaseContentEdges(). */
 export function holdContentEdges() {
-  heldEdges = null;
+  heldEdges = null; // läs de verkliga måtten, inte förra omgångens
   heldEdges = { left: contentLeft(), right: contentRight() };
 }
 

@@ -25,7 +25,7 @@ Layoutlogiken skiljer sig i både CSS och JS och måste hållas i synk:
 leob-ab/
 ├── index.html            # All markup: header/nav, världen med kort, modaler
 ├── css/                  # Stilar uppdelade per ansvar (tokens, bas, layout,
-│                         # komponenter, kartvärld, responsivitet …)
+│                         # komponenter, responsivitet)
 ├── js/                   # ES-moduler uppdelade per ansvar (konfiguration,
 │                         # vägar/geometri, bil, kamera, inmatning, UI …)
 │                         # med main.js som startpunkt
@@ -60,6 +60,7 @@ Inga ramverk och inga onödiga beroenden. Lägg bara till ett beroende efter avs
 - **En deklaration/sats per rad** – i JS (`const a = 1;` på egen rad) och i CSS (en egenskap per rad).
 - **Kommentarer på svenska**, korta, där logiken inte är självklar (förklara _varför_, t.ex. `/* mobil: bildtext under bilden */`).
 - **ES-moduler** (`import`/`export`, `<script type="module">`). Inga globala variabler.
+- **Ny modul i `js/`** kräver en `<link rel="modulepreload" href="js/<fil>.js" />`-rad i `index.html` (och en borttagen modul att raden tas bort), annars laddas modulen sent i en kedja. `tests/modulepreload.spec.js` kontrollerar att listan stämmer med filerna i `js/`.
 - **Beskrivande namn** på engelska eller svenska, konsekvent inom en fil. `const` före `let`, aldrig `var`.
 - **Behåll id, klasser och `data-*`** som andra delar är beroende av (`#car`, `#world`, `data-stop`, `data-go` …).
 - Två mellanslag indrag, LF-radslut, UTF-8 (se `.editorconfig`). Prettier formaterar, ESLint och Stylelint kontrollerar.
@@ -117,10 +118,10 @@ npx playwright install   # ladda ner Chromium, Firefox och WebKit (en gång per 
 npm run dev              # lokal server på http://localhost:8080
 npm test                 # Playwright: 6 bredder × Chromium/Firefox/WebKit
 npm run test:chromium    # snabbare körning i bara Chromium
-npm run lint             # ESLint (js/) + Stylelint (css/)
+npm run lint             # ESLint (js/) + Stylelint (css/) + Prettier-kontroll
 npm run format           # Prettier skriver om alla filer
 ```
 
-Testerna i `tests/responsive.spec.js` kontrollerar för varje bredd att sidan laddar utan `pageerror`, att `body` inte har horisontellt överflöde, att header och logotyp syns, att scroll flyttar bilen (`#car` byter `transform`) och att hamburgarmenyn fungerar under 700 px.
+Testerna i `tests/responsive.spec.js` kontrollerar för varje bredd att sidan laddar utan `pageerror`, att `body` inte har horisontellt överflöde, att header och logotyp syns, att scroll flyttar bilen (`#car` byter `transform`) och att hamburgarmenyn fungerar under 700 px. `tests/modulepreload.spec.js` kontrollerar att `index.html` förladdar exakt modulerna i `js/`.
 
 Innan en ändring anses klar: `npm run lint` och `npm test` ska vara gröna.

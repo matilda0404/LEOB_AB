@@ -11,6 +11,7 @@ import { CARDS } from './layout.js';
 import { SCENE } from './scene.js';
 import { viewport } from './camera.js';
 import { goStop } from './driving.js';
+import { STOP_NAMES, mapLabel, focusStopHeading } from './stops.js';
 import { state } from './state.js';
 
 const minimap = $('#minimap');
@@ -27,6 +28,58 @@ let miniWidth = 0; // minikartans bredd (mäts om efter storleksändring)
 let miniSizeKey = '';
 let mapUrl = null; // blob-adressen till kartbilden (släpps när en ny skapas)
 let opener = null; // elementet som hade fokus när kartan öppnades
+
+/*
+ * Ljuskäglorna i världen är PNG-filer (<image href="img/…">). En SVG som visas via
+ * <img> får inte ladda externa filer, så i kartkopian bäddas de in som data-URI:er
+ * – en gång per bild (<use> pekar på den), annars blir kartfilen flera MB.
+ */
+const embeddedImages = {}; // filnamn → data-URI
+let imagesLoading = null;
+
+/** Hämtar världens bilder som data-URI:er (en gång). */
+function loadEmbeddedImages() {
+  if (imagesLoading) return imagesLoading;
+  const files = [...new Set($$('#roadSvg image').map((img) => img.getAttribute('href')))];
+  imagesLoading = Promise.all(
+    files.map(async (file) => {
+      const blob = await (await fetch(file)).blob();
+      embeddedImages[file] = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }),
+  );
+  return imagesLoading;
+}
+
+/** Byter kopians <image> mot <use> som pekar på en inbäddad bild i <defs>. */
+function embedImages(copy) {
+  const defs = document.createElementNS(SVG_NS, 'defs');
+  const ids = {};
+  copy.querySelectorAll('image').forEach((img) => {
+    const file = img.getAttribute('href');
+    const data = embeddedImages[file];
+    if (!data) return;
+    // alla bilder med samma fil har samma läge och storlek (ljuskäglorna)
+    const box = ['x', 'y', 'width', 'height'].map((a) => `${a}="${img.getAttribute(a)}"`).join(' ');
+    const key = file + box;
+    if (!ids[key]) {
+      ids[key] = 'emb' + Object.keys(ids).length;
+      const image = document.createElementNS(SVG_NS, 'image');
+      image.setAttribute('id', ids[key]);
+      image.setAttribute('href', data);
+      for (const a of ['x', 'y', 'width', 'height']) image.setAttribute(a, img.getAttribute(a));
+      defs.appendChild(image);
+    }
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', '#' + ids[key]);
+    img.replaceWith(use);
+  });
+  copy.prepend(defs);
+}
 
 /** Kopplar klick på minikartan, stängknappen, bakgrunden och Escape. */
 export function initMap() {
@@ -61,6 +114,14 @@ export function makeMap() {
     }).join('') +
     `<rect x="${SCENE.x - 140}" y="${SCENE.y - 60}" width="280" height="14" fill="${COLOR.accent}"/>`;
   copy.appendChild(extras);
+  if (Object.keys(embeddedImages).length) {
+    embedImages(copy);
+  } else if (!imagesLoading) {
+    // första gången: rita om kartan när bilderna hämtats
+    loadEmbeddedImages()
+      .then(makeMap)
+      .catch(() => {});
+  }
   if (mapUrl) URL.revokeObjectURL(mapUrl);
   mapUrl = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }),
@@ -116,25 +177,51 @@ function openMap() {
     const [x, y, w, h] = CARDS[id];
     return [x + w / 2, y + h / 2];
   };
-  // åk till stoppet och flytta fokus till målkortets rubrik
-  const go = (id) => () => {
-    goStop(id);
-    focusHeading(id);
-  };
-  addLabel('Hem', ...cardCenter('c-hem'), go('hem'));
-  addLabel('Om oss', ...cardCenter('c-om'), go('om'));
-  addLabel('Sverige & utlandet', ...cardCenter('c-utland'), go('utland'));
-  addLabel('Olycka', ...cardCenter('c-akut'), go('akut'));
-  addLabel('Tjänster', ...cardCenter('c-tjanster'), go('tjanster'));
-  addLabel('Fordon', ...cardCenter('c-fordon'), go('fordon'));
-  addLabel('Parkering', LOT.x + LOT.w / 2, LOT.y + LOT.h / 2, go('parkering'));
-  addLabel('Kontakt', ...cardCenter('c-kontakt'), go('kontakt'));
+  // en etikett per stopp (utom kontoret): åk dit och flytta fokus till kortets rubrik
+  for (const id of Object.keys(STOP_NAMES)) {
+    if (id === 'kontor') continue;
+    const [x, y] =
+      id === 'parkering' ? [LOT.x + LOT.w / 2, LOT.y + LOT.h / 2] : cardCenter(`c-${id}`);
+    addLabel(mapLabel(id), x, y, () => {
+      goStop(id);
+      focusStopHeading(id);
+    });
+  }
 
   const p = state.carPos;
-  $('#fmCar').style.left = p.x * scale + 'px';
-  $('#fmCar').style.top = p.y * scale + 'px';
-  $('#fmYou').style.left = p.x * scale + 'px';
-  $('#fmYou').style.top = p.y * scale + 'px';
+  const pin = $('#fmCar');
+  const you = $('#fmYou');
+  for (const el of [pin, you]) {
+    el.style.left = p.x * scale + 'px';
+    el.style.top = p.y * scale + 'px';
+  }
+  // "Du är här" står ovanför bilen, annars under, till höger eller till vänster om en platsetikett är i vägen.
+  // Lägena räknas fram i stället för att mätas: med reducerad rörelse har transform en kort övergång,
+  // så getBoundingClientRect() direkt efter klassbytet ger fortfarande det gamla läget.
+  const origin = you.offsetParent.getBoundingClientRect();
+  const cx = origin.left + p.x * scale;
+  const cy = origin.top + p.y * scale;
+  const w = you.offsetWidth;
+  const h = you.offsetHeight;
+  const spots = [
+    ['', cx - w / 2, cy - 1.5 * h],
+    ['below', cx - w / 2, cy + 0.5 * h],
+    ['right', cx + 16, cy - h / 2],
+    ['left', cx - w - 16, cy - h / 2],
+  ];
+  const labelRects = [...labels.children].map((label) => label.getBoundingClientRect());
+  // täckt yta mot etiketterna; på en liten karta kan alla lägen krocka, då väljs det minst täckta
+  const covered = ([, x, y]) =>
+    labelRects.reduce(
+      (sum, l) =>
+        sum +
+        Math.max(0, Math.min(x + w, l.right) - Math.max(x, l.left)) *
+          Math.max(0, Math.min(y + h, l.bottom) - Math.max(y, l.top)),
+      0,
+    );
+  const best = spots.reduce((a, b) => (covered(b) < covered(a) ? b : a));
+  you.classList.remove('below', 'right', 'left');
+  if (best[0]) you.classList.add(best[0]);
 
   // rektangel som visar vad som syns på skärmen just nu
   const v = viewport();
@@ -155,12 +242,4 @@ function closeMap(restoreFocus = true) {
   });
   if (restoreFocus && opener && opener.isConnected) opener.focus({ preventScroll: true });
   opener = null;
-}
-
-/** Fokus till rubriken i stoppets kort (rubriken blir fokuserbar från JS). */
-function focusHeading(id) {
-  const heading = $(`[data-stop="${id}"] :is(h1, h2)`);
-  if (!heading) return;
-  heading.tabIndex = -1;
-  heading.focus({ preventScroll: true });
 }

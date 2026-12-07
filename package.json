@@ -8,7 +8,7 @@
     "dev": "serve . -l 8080",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint js/ && stylelint \"css/**/*.css\"",
+    "lint": "eslint js/ && stylelint \"css/**/*.css\" && prettier --check .",
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium"
   },

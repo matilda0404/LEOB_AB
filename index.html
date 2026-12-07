@@ -590,7 +590,7 @@
           </form>
 
           <!-- Kontaktpersonerna för skärmläsare (personkorten nedan är visuella och dolda för dem) -->
-          <ul class="sr" aria-label="Kontaktpersoner">
+          <ul class="sr" id="srPeople" aria-label="Kontaktpersoner">
             <li>
               Niclas Sjöblom, VD / prylbilsförare / montör:
               <a href="tel:+46702308344" tabindex="-1">070-230 83 44</a>
@@ -606,18 +606,18 @@
           </ul>
         </section>
 
-        <!-- Kontaktpersoner (ovanför kontoret) -->
+        <!-- Kontaktpersoner (ovanför kontoret). Dolda för skärmläsare och Tab tills kontoret visas (office.js) -->
         <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
           <strong>Niclas Sjöblom</strong><span>VD / prylbilsförare / montör</span
-          ><a href="tel:+46702308344">070-230 83 44</a>
+          ><a href="tel:+46702308344" tabindex="-1">070-230 83 44</a>
         </div>
         <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
           <strong>Björn Sjöblom</strong><span>Ekonomiansvarig / arbetskoordinator / montör</span
-          ><a href="tel:+46705086477">070-508 64 77</a>
+          ><a href="tel:+46705086477" tabindex="-1">070-508 64 77</a>
         </div>
         <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
           <strong>Anders Nord</strong><span>Prylbilsförare / montör</span
-          ><a href="tel:+46702108004">070-210 80 04</a>
+          ><a href="tel:+46702108004" tabindex="-1">070-210 80 04</a>
         </div>
 
         <div id="signs"></div>

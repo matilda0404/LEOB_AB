@@ -11,6 +11,9 @@ import { state, officeY } from './state.js';
 const backButton = byId('ofBack');
 const driver = byId('driver');
 const personCards = $$('.pcard');
+const personLinks = $$('.pcard a');
+const srPeople = byId('srPeople');
+const signs = byId('signs');
 
 /** Kamerans mål vid inzoomning {x, y, zoom}; räknas av layoutOfficeZoom(). */
 let zoomView = null;
@@ -117,18 +120,35 @@ export function openOffice() {
   document.body.classList.add('ofz');
   cardKey = null;
   layoutOfficeZoom();
-  // vänta tills bilen parkerat, visa sedan korten (ofz2) och flytta fokus till "Tillbaka"
+  // vänta tills bilen parkerat, visa sedan korten (ofz2)
   const token = ++state.officeToken;
   (function check() {
     if (token !== state.officeToken || !state.officeOpen) return;
     if (officeParkS() - state.s < 3) {
       state.officeBusy = false;
+      // tangentbordsanvändare som kom från Kontakt-kortet får fokus på "Tillbaka"
+      const active = document.activeElement;
+      const fromContact = active?.closest?.('#c-kontakt') && active.matches(':focus-visible');
       document.body.classList.add('ofz2');
-      backButton.focus({ preventScroll: true });
+      exposePeople(true);
+      if (fromContact) focusWhenVisible(token);
     } else {
       setTimeout(check, 120);
     }
   })();
+}
+
+/**
+ * Fokuserar "Tillbaka" så snart den är synlig. Med reducerad rörelse blir visibility-övergången
+ * 0,01 ms lång och knappen räknas som dold i samma bildruta som ofz2 sätts, så focus() missar.
+ */
+function focusWhenVisible(token, tries = 10) {
+  if (token !== state.officeToken || !state.officeOpen) return;
+  if (getComputedStyle(backButton).visibility === 'visible') {
+    backButton.focus({ preventScroll: true });
+  } else if (tries > 0) {
+    requestAnimationFrame(() => focusWhenVisible(token, tries - 1));
+  }
 }
 
 /** Stänger inzoomningen. back = true: bilen kör tillbaka till Kontakt-stoppet. */
@@ -138,11 +158,30 @@ export function closeOffice(back) {
   state.officeBusy = false;
   state.officeToken++;
   driver.classList.remove('on', 'step');
+  // fokus på "Tillbaka" eller ett personkort (som nu döljs) går till knappen som öppnade kontoret
+  const active = document.activeElement;
+  const lostFocus = active === backButton || personCards.some((card) => card.contains(active));
   document.body.classList.remove('ofz', 'ofz2');
-  if (back === true) {
-    state.officeReturn = true;
-    // fokus tillbaka till knappen som öppnade kontoret (knappen "Tillbaka" döljs)
-    if (document.activeElement === backButton)
-      $('[data-act="visit"]')?.focus({ preventScroll: true });
-  }
+  exposePeople(false);
+  if (lostFocus) $('[data-act="visit"]')?.focus({ preventScroll: true });
+  if (back === true) state.officeReturn = true;
+}
+
+/**
+ * Personkorten är dolda för skärmläsare och Tab utom när kontoret visas (ofz2).
+ * Under tiden döljs i stället skärmläsarlistan i Kontakt-kortet, så att numren inte läses två gånger,
+ * och vägskyltarna görs inerta: de ligger mellan korten och "Tillbaka" i tabbordningen och
+ * skulle annars flytta kameran bort från kontoret.
+ */
+function exposePeople(on) {
+  // aria-hidden måste vara "true" (ett tomt värde döljer inget)
+  const hide = (el, hidden) =>
+    hidden ? el.setAttribute('aria-hidden', 'true') : el.removeAttribute('aria-hidden');
+  personCards.forEach((card) => hide(card, !on));
+  if (srPeople) hide(srPeople, on);
+  if (signs) signs.inert = on;
+  personLinks.forEach((link) => {
+    if (on) link.removeAttribute('tabindex');
+    else link.setAttribute('tabindex', '-1');
+  });
 }

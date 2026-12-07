@@ -1369,7 +1369,20 @@ body.map-open #minimap {
   white-space: normal;
 }
 
-/* Skarp text vid inzoomning på kontoret (office.js) */
+/* Skarp text på kontoret: världens eget lager tas bort när kameran står still (camera.js) */
 #world.sharp {
   will-change: auto;
+}
+
+/* Helskärmskartan: "Du är här" flyttas under eller bredvid bilen när en platsetikett är i vägen (map.js) */
+.youare.below {
+  transform: translate(-50%, 50%);
+}
+
+.youare.right {
+  transform: translate(16px, -50%);
+}
+
+.youare.left {
+  transform: translate(calc(-100% - 16px), -50%);
 }

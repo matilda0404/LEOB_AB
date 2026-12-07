@@ -140,7 +140,8 @@ const KEY_STEP = { ArrowDown: 90, PageDown: 420, ' ': 420, ArrowUp: -90, PageUp:
 addEventListener('keydown', (e) => {
   const target = e.target;
   if (!target.closest || target.closest('input,textarea,select') || busy()) return;
-  if (e.key === ' ' && target.closest('button,a[href]')) return; // mellanslag aktiverar knappen
+  // mellanslag på en knapp aktiverar knappen (formulärfält är redan undantagna ovan)
+  if (e.key === ' ' && target.closest('button')) return;
   const step = KEY_STEP[e.key];
   if (step) {
     e.preventDefault();
@@ -369,6 +370,10 @@ function loop(t) {
   const dt = lastTime ? clamp((t - lastTime) / 16.667, 0.25, 3) : 1;
   lastTime = t || 0;
 
+  if (redrawPending && !state.parkAnim) {
+    redrawPending = false;
+    redrawAll();
+  }
   followFocus();
   if (state.officeOpen && (state.mode !== 'scroll' || state.route !== 'K')) closeOffice();
   if (state.mode === 'scroll') updateScroll(dt);
@@ -440,6 +445,7 @@ if (document.fonts) {
  */
 let resizeFrame = 0;
 let resizeTimer = 0;
+let redrawPending = false; // storleksändring under parkeringsanimation väntar på omritning
 
 function layoutAfterResize() {
   resizeFrame = 0;
@@ -466,9 +472,14 @@ addEventListener('resize', () => {
       cancelAnimationFrame(resizeFrame);
       layoutAfterResize();
     }
-    // under en parkeringsanimation ritas världen inte om (banorna används), bara skyltarna
-    if (state.parkAnim) snapSigns();
-    else redrawAll();
+    // under en parkeringsanimation ritas världen inte om (banorna används), bara skyltarna;
+    // resten ritas om när animationen är klar (se loop)
+    if (state.parkAnim) {
+      snapSigns();
+      redrawPending = true;
+    } else {
+      redrawAll();
+    }
   }, 120);
 });
 

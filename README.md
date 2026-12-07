@@ -34,7 +34,7 @@ Det är en **statisk sajt** (HTML, CSS, JavaScript och SVG) utan byggsteg. Node 
 8. **Formatera och kontrollera koden:**
    ```bash
    npm run format   # Prettier formaterar alla filer
-   npm run lint     # ESLint (js/) och Stylelint (css/)
+   npm run lint     # ESLint (js/), Stylelint (css/) och Prettier-kontroll
    ```
    Prettier körs även automatiskt när du sparar i VS Code.
 
@@ -83,7 +83,7 @@ Starta Claude Code (via tillägget i VS Code eller `claude` i terminalen) och sk
 
 ## Publicera
 
-Sajten är statisk – det som ska publiceras är `index.html` samt mapparna `css/`, `js/` och `img/`. Den fungerar på **vilken webbhost som helst**: ett vanligt webbhotell (ladda upp via FTP/SFTP), GitHub Pages, Netlify, Cloudflare Pages, Vercel m.fl. Inget byggsteg behövs; `assets/` (originalbilder), `node_modules/`, `tests/` och konfigurationsfilerna behöver inte laddas upp.
+Sajten är statisk – det som ska publiceras är `index.html` och `robots.txt` samt mapparna `css/`, `js/` och `img/`. Den fungerar på **vilken webbhost som helst**: ett vanligt webbhotell (ladda upp via FTP/SFTP), GitHub Pages, Netlify, Cloudflare Pages, Vercel m.fl. Inget byggsteg behövs; `assets/` (originalbilder), `node_modules/`, `tests/` och konfigurationsfilerna behöver inte laddas upp.
 
 Eftersom JavaScript laddas som ES-moduler måste sidan visas via en webbserver (`http://` eller `https://`), inte genom att dubbelklicka på `index.html`.
 

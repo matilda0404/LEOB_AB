@@ -5,18 +5,32 @@
 import { $, $$ } from './util.js';
 import { playSceneOnce } from './scene.js';
 
-/** Stoppens namn som läses upp ("Du är vid: …"). */
-const STOP_NAMES = {
-  hem: 'Hem',
-  om: 'Om LEOB',
-  utland: 'Sverige och utlandet',
-  akut: 'Olycka',
-  tjanster: 'Tjänster',
-  fordon: 'Fordon',
-  parkering: 'Parkering',
-  kontakt: 'Kontakt',
-  kontor: 'Kontoret',
+/**
+ * Stoppens namn: `name` läses upp ("Du är vid: …"), `map` är den kortare etiketten
+ * på helskärmskartan om den skiljer sig. Ordningen är kartetiketternas ordning.
+ */
+export const STOP_NAMES = {
+  hem: { name: 'Hem' },
+  om: { name: 'Om LEOB', map: 'Om oss' },
+  utland: { name: 'Sverige och utlandet', map: 'Sverige & utlandet' },
+  akut: { name: 'Olycka' },
+  tjanster: { name: 'Tjänster' },
+  fordon: { name: 'Fordon' },
+  parkering: { name: 'Parkering' },
+  kontakt: { name: 'Kontakt' },
+  kontor: { name: 'Kontoret' },
 };
+
+/** Etiketten för stoppet på helskärmskartan. */
+export const mapLabel = (id) => STOP_NAMES[id].map ?? STOP_NAMES[id].name;
+
+/** Fokus till rubriken i stoppets kort, utan scroll (rubriken blir fokuserbar från JS). */
+export function focusStopHeading(id) {
+  const heading = $(`[data-stop="${id}"] :is(h1, h2)`);
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
 
 const cards = $$('.wcard');
 const menuLinks = $$('header nav a');
@@ -39,7 +53,7 @@ export function onStop(stop) {
   });
   if (stop) {
     // samma text igen (t.ex. efter en körning tillbaka) läses inte upp på nytt
-    const text = `Du är vid: ${STOP_NAMES[stop.id]}`;
+    const text = `Du är vid: ${STOP_NAMES[stop.id].name}`;
     if (status && status.textContent !== text) status.textContent = text;
     if (stop.id === 'akut') playSceneOnce();
   }

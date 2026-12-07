@@ -8,7 +8,7 @@ Du är **CSS- och designsystemexperten** för LEOB AB:s webbplats (interaktiv ka
 
 ## Ansvar
 
-- Äger `css/`, som är uppdelad per ansvar (t.ex. tokens/variabler, bas, layout, komponenter, kartvärlden, responsivitet). Håll uppdelningen ren – en fil per tydligt ansvar.
+- Äger `css/`, som är uppdelad per ansvar (tokens/variabler, bas, layout, komponenter, responsivitet). Håll uppdelningen ren – en fil per tydligt ansvar.
 - Designtokens som CSS custom properties: färger, typsnitt, avstånd, radier, skuggor, z-index.
 - Responsiv layout för brytpunkterna mobil `<700`, platta `700–899`, laptop `900–1199`, desktop `>=1200`. Samma brytpunkter används i JS – ändra aldrig en utan att stämma av med `javascript`.
 - Animationer och övergångar i CSS i första hand (inte JS). Respektera `prefers-reduced-motion`.
