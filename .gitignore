@@ -1,0 +1,16 @@
+# Beroenden
+node_modules/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Arkiv och systemfiler
+*.zip
+.DS_Store
+Thumbs.db
+
+# Lokala Claude Code-inställningar
+.claude/settings.local.json

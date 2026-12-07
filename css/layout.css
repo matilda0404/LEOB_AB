@@ -1,0 +1,141 @@
+/* =====================================================================
+   Layout – fast header med navigation samt världen som kameran rör.
+   Brytpunktsspecifika varianter ligger i responsive.css.
+   ===================================================================== */
+
+/* ---------- Header ---------- */
+header.top {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 66px;
+  z-index: var(--layer-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4vw;
+  background: rgba(1, 14, 14, 0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Logotypen fungerar som hemknapp */
+header.top .brand {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition:
+    transform 0.2s,
+    filter 0.2s;
+}
+
+header.top .brand img {
+  height: 34px;
+  width: auto;
+}
+
+@media (hover: hover) {
+  header.top .brand:hover {
+    transform: translateY(-1px) scale(1.04);
+    filter: brightness(1.18) drop-shadow(0 0 10px rgba(255, 234, 0, 0.35));
+  }
+}
+
+header.top .brand:active {
+  transform: scale(0.96);
+}
+
+header.top .brand:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+/* ---------- Navigation ---------- */
+header.top nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+/* Länkbehållaren påverkar inte layouten på större skärmar (hamburgarmeny på mobil) */
+header.top nav .links {
+  display: contents;
+}
+
+header.top nav a {
+  color: var(--color-label);
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 6px 0;
+  border-bottom: 3px solid transparent;
+}
+
+header.top nav a:hover,
+header.top nav a.on {
+  color: var(--color-heading);
+}
+
+/* Aktiv sektion markeras med streckad gul linje (som vägmarkering) */
+header.top nav a.on {
+  background: repeating-linear-gradient(90deg, var(--color-accent) 0 14px, transparent 14px 24px)
+    bottom / 100% 2px no-repeat;
+}
+
+/* Hamburgarknappen visas bara på mobil */
+header.top .burger {
+  display: none;
+}
+
+/* ---------- Världen och kameran ---------- */
+#view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: ns-resize;
+}
+
+/* JS sätter transform (kamerans zoom/panorering) */
+#world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5600px;
+  height: 6700px;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+#roadSvg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* Vägarbetsscenen (placeras av JS) */
+#rscene {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Övergångsfade vid hopp mellan platser */
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-fade);
+  background: var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+/* Mobilpanelen fylls av JS men är avstängd i nuvarande design */
+#sheet {
+  display: none;
+}

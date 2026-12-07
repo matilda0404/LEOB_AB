@@ -1,0 +1,61 @@
+/*
+ * Konstanter som beror på fönsterstorleken.
+ * De beräknas EN gång vid sidladdning (precis som i originalet) – vägar, kort och
+ * skyltar byggs utifrån dem. Kod som ska reagera på storleksändringar läser i
+ * stället innerWidth direkt när den körs.
+ */
+
+/** Mobil (<700 px) vid sidladdning. */
+export const IS_MOBILE = innerWidth < 700;
+
+/** Användaren vill ha minimal rörelse: animationer hoppas över. */
+export const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Höjden på den fasta sidhuvudsraden (px). */
+export const HEADER_H = 66;
+
+/* Mobil: kamerans/kortens vågräta mittlinjer i världen. */
+export const MOBILE_HOME_X = 2520;
+export const MOBILE_AKUT_X = 3940; // kamerans x vid olyckan så att bilen syns
+export const MOBILE_TJANSTER_X = 3940;
+
+/*
+ * Mobil: världen sträcks ut i höjdled för att rymma de smala korten.
+ * Allt nedanför CUT_Y flyttas ned STRETCH_Y (vägen efter Om-svängen förlängs),
+ * och allt nedanför FORDON_CUT_Y flyttas ned ytterligare FORDON_STRETCH_Y
+ * (Fordon-vägen förlängs efter första svängen).
+ */
+export const CUT_Y = 3500;
+export const STRETCH_Y = IS_MOBILE ? 900 : 0;
+export const FORDON_CUT_Y = 4450;
+export const FORDON_STRETCH_Y = IS_MOBILE ? 700 : 0;
+
+/** Översätter en y-koordinat från desktop-världen till aktuell (ev. utsträckt) värld. */
+export const Y = (y) => y + (y > CUT_Y ? STRETCH_Y : 0) + (y > FORDON_CUT_Y ? FORDON_STRETCH_Y : 0);
+
+/** Världens storlek i världspixlar. */
+export const WORLD_W = 5600;
+export const WORLD_H = 6700 + STRETCH_Y + FORDON_STRETCH_Y;
+
+/** Vägbredd – smalare på mobil; fordonen skalas i samma proportion. */
+export const ROAD_W = IS_MOBILE ? 70 : 92;
+export const VEHICLE_SCALE = ROAD_W / 92;
+
+/**
+ * Grundzoom för aktuell fönsterstorlek.
+ * Mobil/platta: hela innehållsbredden (~867 världs-px) ska få plats.
+ * Laptop: fast 0,7. Desktop: skalar med bredd/höjd inom 0,7–1,4.
+ */
+export function baseZoom() {
+  const vw = innerWidth;
+  const vh = innerHeight;
+  if (vw < 900) return Math.max(0.4, Math.min(0.8, vw / 867, (vh - HEADER_H) / 1150));
+  if (vw < 1200) return 0.7;
+  return Math.max(0.7, Math.min(1.4, vw / 1810, (vh - HEADER_H) / 760));
+}
+
+/**
+ * Världs-x som hamnar vid skärm-x `screenX` när kameran står på världs-x `camX`
+ * med zoom `z`. Används för att linjera kort/skyltar mot logotypen och menyn.
+ */
+export const screenToWorldX = (camX, screenX, z) => camX + (screenX - innerWidth / 2) / z;

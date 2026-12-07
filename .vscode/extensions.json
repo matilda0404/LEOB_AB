@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "esbenp.prettier-vscode",
+    "dbaeumer.vscode-eslint",
+    "stylelint.vscode-stylelint",
+    "ms-vscode.live-server",
+    "ms-playwright.playwright",
+    "anthropic.claude-code"
+  ]
+}

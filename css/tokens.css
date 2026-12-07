@@ -1,0 +1,45 @@
+/* =====================================================================
+   Designtokens – färger, typsnitt, typskala, radier och lager (z-index).
+   Laddas först; alla andra filer refererar till dessa variabler.
+   OBS: --z (världens zoomnivå) sätts av JS på <html> och ska inte döpas om.
+   ===================================================================== */
+
+:root {
+  /* Brandfärger enligt brandguiden */
+  --color-bg: #010e0e; /* bakgrund */
+  --color-accent: #ffea00; /* Display, utmärkning, telefon – aldrig löptext */
+  --color-heading: #f1f1e9; /* rubriker och ljus text */
+  --color-label: #96adc5; /* labels, sekundär text */
+  --color-body: #cacac9; /* brödtext */
+  --color-asphalt: #3a3f44; /* vägar på kartan (ritas i JS/SVG) */
+
+  /* UI-färger (header, karta, formulär, etiketter) */
+  --color-text: #eef0ea; /* standardtext utanför korten */
+  --color-muted: #a8b2aa; /* dämpad text i kartpanelen */
+  --color-ink: #15191c; /* mörk text på gul/vit botten */
+  --color-card: rgba(17, 23, 20, 0.92);
+  --color-line: rgba(255, 234, 0, 0.22);
+
+  /* Typsnitt */
+  --font-display: Kororo, Kokoro, Barlow, system-ui, sans-serif; /* rubriker, labels */
+  --font-body: 'EB Garamond', Georgia, serif; /* brödtext (vikt 300) */
+  --font-ui: Barlow, system-ui, sans-serif; /* knappar, meny */
+
+  /* Typskala i korten. Världen är zoomad, så storleken delas med --z
+     för att texten ska få rätt storlek på skärmen. Mindre skala <900 px
+     sätts i responsive.css. */
+  --fs-heading: calc(24px / var(--z, 0.8)); /* H1/H2, parkeringsrubrik, kontaktnamn */
+  --fs-text: calc(18px / var(--z, 0.8)); /* H3, brödtext, labels, knappar */
+  --fs-contact: calc(22px / var(--z, 0.8)); /* telefonnummer på kontaktkorten */
+
+  /* Radier */
+  --radius-card: 20px;
+  --radius-pill: 999px;
+
+  /* Lager för fasta element ovanpå världen */
+  --layer-minimap: 40;
+  --layer-header: 60;
+  --layer-toast: 65;
+  --layer-fade: 70;
+  --layer-modal: 80;
+}

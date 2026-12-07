@@ -1,0 +1,299 @@
+/*
+ * Vägskyltarna vid korsningarna: vilka val som finns, hur skyltarna ritas och
+ * hur de placeras (linjerade mot innehållet och med stolpen vid vägkanten).
+ */
+import { IS_MOBILE, MOBILE_HOME_X, ROAD_W, Y, baseZoom, screenToWorldX } from './config.js';
+import { $, byId, contentLeft, contentRight } from './util.js';
+import { routes, ROUNDABOUTS, RING_R, MARKS, arcRoute, fullSegment } from './routes.js';
+import { ROAD_TYPE, roadGeometry } from './roads.js';
+
+/** Skyltarna ritas i 75 % av SVG-storleken. */
+export const SIGN_SCALE = 0.75;
+/** Skyltplattans höjd och standardlängd på stolpen (SVG-enheter). */
+const PLATE_H = 88;
+const DEFAULT_POLE = 98;
+
+/**
+ * Valen vid korsningarna.
+ *   node   – korsningen/rondellen där valet görs
+ *   at     – stolpens fot i världen (justeras av placeringsfunktionerna)
+ *   segs   – körsegment från rondellens arm `arm` till målet
+ *   end    – [väg, sträcka] där bilen hamnar
+ * Under körning läggs till: rect, postX, width, height, baseY.
+ */
+export const CHOICES = {
+  K: {
+    node: 'RB1',
+    label: 'Kontakta nu',
+    dir: 'right',
+    pole: 150,
+    at: [innerWidth < 900 ? 2860 : 3010, 1338],
+    segs: (arm) => [fullSegment(arcRoute('RB1', arm, 'E')), ['K', 0, MARKS.kontakt]],
+    end: () => ['K', MARKS.kontakt],
+  },
+  R2F: {
+    node: 'RB2',
+    label: 'Fordon',
+    dir: 'left',
+    pole: DEFAULT_POLE,
+    at: [2310, 3944],
+    segs: (arm) => [fullSegment(arcRoute('RB2', arm, 'W')), ['F', 0, MARKS.fordon]],
+    end: () => ['F', MARKS.fordon],
+  },
+  R2T: {
+    node: 'RB2',
+    label: 'Tjänster',
+    dir: 'right',
+    pole: DEFAULT_POLE,
+    at: [innerWidth >= 900 && innerWidth < 1200 ? 2845 : 2885, 3944],
+    segs: (arm) => [fullSegment(arcRoute('RB2', arm, 'E')), ['T', 0, MARKS.akut]],
+    end: () => ['T', MARKS.akut],
+  },
+  R3S: {
+    node: 'RB3',
+    label: 'Hem',
+    dir: 'left',
+    pole: DEFAULT_POLE,
+    at: [1359, 6085],
+    segs: (arm) => [fullSegment(arcRoute('RB3', arm, 'W')), ['ring', 0, routes.ring.length]],
+    end: () => ['ring', routes.ring.length],
+  },
+  R3T: {
+    node: 'RB3',
+    label: 'Tjänster',
+    dir: 'right',
+    pole: DEFAULT_POLE,
+    at: [1785, 6135],
+    segs: (arm) => [
+      fullSegment(arcRoute('RB3', arm, 'E')),
+      fullSegment('r3t'),
+      ['T', MARKS.mergeT, MARKS.akut],
+    ],
+    end: () => ['T', MARKS.akut],
+  },
+  J4F: {
+    node: 'J4',
+    label: 'Fordon',
+    dir: 'left',
+    pole: DEFAULT_POLE,
+    at: IS_MOBILE ? [3850, 6050] : [3580, 5250],
+    segs: () => [
+      fullSegment('j4r'),
+      fullSegment(arcRoute('RB2', 'S', 'W')),
+      ['F', 0, MARKS.fordon],
+    ],
+    end: () => ['F', MARKS.fordon],
+  },
+};
+if (IS_MOBILE) {
+  for (const key in CHOICES) CHOICES[key].at[1] = Y(CHOICES[key].at[1]);
+}
+
+/** Skyltknapparna per val. */
+export const signButtons = {};
+
+/**
+ * SVG för en blå vägvisare (pil åt höger/vänster) på en stolpe.
+ * Texten skalas så att den får samma storlek på skärmen oavsett zoom.
+ * @returns {{width:number, postX:number, html:string}} width och postX i världspixlar
+ */
+export function signSvg(label, dir, pole = DEFAULT_POLE) {
+  const fontSize =
+    Math.round(
+      ((innerWidth >= 900 ? 18 : innerWidth >= 700 ? 12 : 10) / (SIGN_SCALE * baseZoom())) * 10,
+    ) / 10;
+  const textW = label.length * fontSize * 0.65;
+  const bodyW = Math.round(textW + 52);
+  const viewW = bodyW + 34 + 16;
+  const text = label.toUpperCase();
+  let plate;
+  let inner;
+  let postX;
+  if (dir === 'right') {
+    plate = `M8 18 H${8 + bodyW} L${8 + bodyW + 34} 54 L${8 + bodyW} 90 H8 Z`;
+    inner = `M15 25 H${8 + bodyW - 3} L${8 + bodyW + 25} 54 L${8 + bodyW - 3} 83 H15 Z`;
+    postX = 8 + bodyW / 2;
+  } else {
+    plate = `M${viewW - 8} 18 H42 L8 54 L42 90 H${viewW - 8} Z`;
+    inner = `M${viewW - 15} 25 H45 L17 54 L45 83 H${viewW - 15} Z`;
+    postX = 42 + bodyW / 2;
+  }
+  return {
+    width: viewW * SIGN_SCALE,
+    postX: postX * SIGN_SCALE,
+    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#8c959a"/><stop offset=".5" stop-color="#e3e7e9"/><stop offset="1" stop-color="#7a8388"/></linearGradient></defs>
+  <rect x="${postX - 5}" y="88" width="10" height="${pole}" fill="url(#pg)"/>
+  <g class="plate"><path d="${plate}" fill="#2a5fb4"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="4"/>
+  <text x="${postX}" y="${54 + fontSize * 0.35}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="600" font-size="${fontSize}" fill="#F1F1E9" letter-spacing=".5">${text}</text></g></svg>`,
+  };
+}
+
+/** Skapar skyltknapparna. `onChoose(key)` anropas vid klick. */
+export function createSigns(onChoose) {
+  for (const key in CHOICES) {
+    const c = CHOICES[key];
+    const sign = signSvg(c.label, c.dir, c.pole);
+    const w = sign.width;
+    const h = (PLATE_H + c.pole) * SIGN_SCALE;
+    const button = document.createElement('button');
+    button.className = 'sign';
+    button.setAttribute('aria-label', c.label);
+    button.innerHTML = sign.html;
+    Object.assign(button.style, {
+      left: c.at[0] - sign.postX + 'px',
+      top: c.at[1] - h + 'px',
+      width: w + 'px',
+    });
+    button.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onChoose(key);
+    });
+    $('#signs').appendChild(button);
+    signButtons[key] = button;
+    c.rect = { x: c.at[0] - sign.postX, y: c.at[1] - h, w, h };
+    c.postX = sign.postX;
+    c.width = w;
+    c.height = h;
+  }
+}
+
+/** Under 1200 px: högerpilarna (Tjänster, Kontakta nu) slutar vid innehållets högerkant. */
+export function alignSigns() {
+  if (innerWidth >= 1200) return;
+  const right = contentRight();
+  if (right == null) return;
+  const z = baseZoom();
+  const camX = innerWidth < 700 ? MOBILE_HOME_X : innerWidth < 900 ? 2400 : 2500;
+  ['R2T', 'K'].forEach((key) => {
+    const c = CHOICES[key];
+    const el = signButtons[key];
+    const sign = signSvg(c.label, c.dir, c.pole);
+    const tip = (sign.width / SIGN_SCALE - 8) * SIGN_SCALE; // pilspetsens x i skylten
+    const left = Math.round(screenToWorldX(camX, right, z) - tip);
+    el.style.left = left + 'px';
+    c.rect.x = left;
+    c.at[0] = left + sign.postX;
+  });
+}
+
+/** Nedre rondellen: Hem i innehållets vänsterkant, Tjänster i högerkant. */
+function placeRoundabout3Signs() {
+  const left = contentLeft();
+  const right = contentRight();
+  if (left == null || right == null) return;
+  const z = baseZoom();
+  const camX = innerWidth < 900 ? 1700 : 1553;
+  const leftX = screenToWorldX(camX, left, z);
+  const rightX = screenToWorldX(camX, right, z);
+  [
+    ['R3S', leftX, true],
+    ['R3T', rightX, false],
+  ].forEach(([key, x, alignLeft]) => {
+    const c = CHOICES[key];
+    const el = signButtons[key];
+    if (!el || !c.rect) return;
+    const boxLeft = alignLeft ? x - 8 * SIGN_SCALE : x - (c.width - 8 * SIGN_SCALE);
+    c.at[0] = Math.round(boxLeft + c.postX);
+    el.style.left = boxLeft + 'px';
+    c.rect.x = boxLeft;
+  });
+}
+
+/** Toppjustera skyltar: förläng stolpen på den som står lägre. */
+function topAlign(keys) {
+  if (keys.some((key) => !signButtons[key])) return;
+  const top = Math.min(
+    ...keys.map((key) => CHOICES[key].at[1] - (PLATE_H + DEFAULT_POLE) * SIGN_SCALE),
+  );
+  keys.forEach((key) => {
+    const c = CHOICES[key];
+    const el = signButtons[key];
+    const pole = Math.round((c.at[1] - top) / SIGN_SCALE - PLATE_H);
+    const sign = signSvg(c.label, c.dir, pole);
+    c.pole = pole;
+    el.innerHTML = sign.html;
+    c.height = (PLATE_H + pole) * SIGN_SCALE;
+    el.style.top = c.at[1] - c.height + 'px';
+    c.rect.y = c.at[1] - c.height;
+    c.rect.h = c.height;
+  });
+}
+
+/**
+ * Stolpens fot alltid precis vid vägkanten under skylten: sök översta
+ * vägkanten inom ±140 px från skyltens ursprungliga y.
+ */
+export function snapSigns() {
+  placeRoundabout3Signs();
+  const GAP = 3;
+  const SEARCH = 140;
+  const geometries = [];
+  for (const key in ROAD_TYPE) {
+    if (routes[key]) geometries.push(roadGeometry(key));
+  }
+  // när vägarna redan är ritade används asfaltens faktiska form
+  const asphaltFills = [...document.querySelectorAll('#roadSvg path[fill="#3a3f44"]')];
+  const asphaltStrokes = [
+    ...document.querySelectorAll(
+      '#roadSvg path[stroke="#3a3f44"],#roadSvg circle[stroke="#3a3f44"]',
+    ),
+  ];
+  const svg = byId('roadSvg');
+
+  for (const key in CHOICES) {
+    const c = CHOICES[key];
+    const x = c.at[0];
+    const y0 = c.baseY ?? (c.baseY = c.at[1]);
+    let best = null;
+
+    // 1) vägkanter (ovansidan) enligt vägarnas geometri
+    for (const g of geometries) {
+      for (const p of g) {
+        for (const side of [1, -1]) {
+          const ex = p.x + p.nx * p.hw * side;
+          const ey = p.y + p.ny * p.hw * side;
+          if (ey > p.y || Math.abs(ex - x) > 10 || ey < y0 - SEARCH || ey > y0 + SEARCH) continue;
+          if (best === null || ey < best) best = ey;
+        }
+      }
+    }
+    // 2) rondellernas ytterkant
+    for (const rb in ROUNDABOUTS) {
+      const C = ROUNDABOUTS[rb];
+      const outer = RING_R + ROAD_W / 2;
+      const dx = x - C.x;
+      if (Math.abs(dx) < outer) {
+        const ey = C.y - Math.sqrt(outer * outer - dx * dx);
+        if (ey >= y0 - SEARCH && ey <= y0 + SEARCH && (best === null || ey < best)) best = ey;
+      }
+    }
+    // 3) ritad asfalt: första träffen uppifrån vinner
+    if (asphaltFills.length) {
+      const pt = svg.createSVGPoint ? svg.createSVGPoint() : null;
+      if (pt) {
+        pt.x = x;
+        let hit = null;
+        for (let y = Math.round(y0 - SEARCH); y <= y0 + SEARCH; y++) {
+          pt.y = y;
+          if (
+            asphaltFills.some((e) => e.isPointInFill(pt)) ||
+            asphaltStrokes.some((e) => e.isPointInStroke(pt))
+          ) {
+            hit = y;
+            break;
+          }
+        }
+        if (hit !== null) best = hit;
+      }
+    }
+
+    if (best === null) continue;
+    c.at[1] = Math.round(best - GAP);
+    const el = signButtons[key];
+    if (!el || !c.rect) continue;
+    el.style.top = c.at[1] - c.height + 'px';
+    c.rect.y = c.at[1] - c.height;
+  }
+  topAlign(['R3S', 'R3T']);
+  if (innerWidth < 700) topAlign(['R2F', 'R2T']);
+}

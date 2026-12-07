@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LEOB AB – Linräckesspecialisten</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=EB+Garamond:ital,wght@0,300;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" data-go="hem" role="link" tabindex="0" aria-label="LEOB AB – Hem"
+        ><img src="img/logo.svg" alt="LEOB AB" width="376" height="71"
+      /></a>
+      <nav>
+        <div class="links" id="navLinks">
+          <a data-go="hem" data-sec="hem om utland">Hem</a>
+          <a data-go="akut" data-sec="akut tjanster">Tjänster</a>
+          <a data-go="fordon" data-sec="fordon parkering">Fordon</a>
+          <a data-act="kontakt" data-sec="kontakt" role="link" tabindex="0">Kontakt</a>
+        </div>
+        <button
+          class="burger"
+          type="button"
+          aria-label="Meny"
+          aria-expanded="false"
+          aria-controls="navLinks"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </nav>
+    </header>
+
+    <div id="view">
+      <div id="world">
+        <svg id="roadSvg" width="5600" height="6700" viewBox="0 0 5600 6700"></svg>
+
+        <svg id="rscene" viewBox="0 0 600 300" aria-hidden="true">
+          <defs>
+            <clipPath id="beamClip"><rect x="150" y="85" width="300" height="8" /></clipPath>
+          </defs>
+          <rect x="150" y="86.5" width="300" height="13.5" fill="#27302b" />
+          <path
+            class="skid"
+            d="M600 128 C470 130 380 124 312 108"
+            stroke="#1d2125"
+            stroke-width="7"
+            fill="none"
+            opacity=".6"
+          />
+          <path
+            class="skid"
+            d="M600 142 C470 144 384 138 318 118"
+            stroke="#1d2125"
+            stroke-width="7"
+            fill="none"
+            opacity=".5"
+          />
+          <g fill="#7f888d">
+            <rect x="176.5" y="85" width="7" height="7" />
+            <rect x="236.5" y="85" width="7" height="7" />
+            <rect x="356.5" y="85" width="7" height="7" />
+            <rect x="416.5" y="85" width="7" height="7" />
+          </g>
+          <rect x="150" y="86" width="32" height="5" rx="1" fill="#cfd5d8" />
+          <rect x="418" y="86" width="32" height="5" rx="1" fill="#cfd5d8" />
+          <g transform="translate(300,88.5)">
+            <g id="post3"><rect x="-3.5" y="-3.5" width="7" height="7" fill="#7f888d" /></g>
+          </g>
+          <g transform="translate(180,88.5)">
+            <g id="segA">
+              <rect x="-1" y="-2.5" width="122" height="5" rx="1" fill="#cfd5d8" />
+              <rect x="-1" y="1.3" width="122" height="1.2" fill="#8d969b" />
+            </g>
+          </g>
+          <g transform="translate(420,88.5)">
+            <g id="segB">
+              <rect x="-121" y="-2.5" width="122" height="5" rx="1" fill="#cfd5d8" />
+              <rect x="-121" y="1.3" width="122" height="1.2" fill="#8d969b" />
+            </g>
+          </g>
+          <g clip-path="url(#beamClip)">
+            <rect id="shine" x="80" y="84" width="60" height="10" fill="#fff" opacity=".85" />
+          </g>
+          <g id="debris" fill="#6b7378">
+            <circle cx="292" cy="120" r="3" />
+            <circle cx="318" cy="126" r="2.5" />
+            <circle cx="276" cy="112" r="2.4" />
+            <rect
+              x="300"
+              y="132"
+              width="12"
+              height="4"
+              rx="1"
+              fill="#e26a1f"
+              transform="rotate(-20 306 134)"
+            />
+          </g>
+          <g transform="translate(212,124)">
+            <circle r="7.5" fill="#f07a1a" />
+            <circle r="4.5" fill="#fff" />
+            <circle r="2.2" fill="#f07a1a" />
+          </g>
+          <g transform="translate(395,124)">
+            <circle r="7.5" fill="#f07a1a" />
+            <circle r="4.5" fill="#fff" />
+            <circle r="2.2" fill="#f07a1a" />
+          </g>
+          <g id="cones"></g>
+          <g id="truckMove">
+            <g
+              transform="translate(508,127) rotate(-90) scale(.92) translate(-23,-44)"
+              id="truckG"
+            ></g>
+          </g>
+          <g transform="translate(303,115)">
+            <g id="sparks" stroke="#ffd21a" stroke-width="2.6" stroke-linecap="round">
+              <path d="M0 -6 V-15" />
+              <path d="M5 -4 L12 -10" />
+              <path d="M6 1 H15" />
+              <path d="M-5 -4 L-12 -10" />
+              <path d="M4 6 L10 12" />
+            </g>
+          </g>
+          <g id="wk" style="transform: translate(445px, 126px)">
+            <g transform="scale(1.35)">
+              <g id="wkT" style="transition: transform 0.45s ease">
+                <ellipse cx="3" cy="4" rx="12" ry="16" fill="#000" opacity=".3" />
+                <g id="wbody2">
+                  <rect x="-14" y="6" width="14" height="5" rx="2.5" fill="#c8d72f" />
+                  <ellipse cx="0" cy="0" rx="9" ry="14" fill="#e3f23a" />
+                  <rect x="1" y="-14" width="2.4" height="28" fill="#e8eef0" />
+                  <g transform="translate(0,-9)">
+                    <g id="arm2">
+                      <rect x="-15" y="-2.5" width="15" height="5" rx="2.5" fill="#e3f23a" />
+                      <rect x="-28" y="-1.2" width="14" height="2.4" fill="#8a5a2b" />
+                      <rect x="-31" y="-5" width="5" height="10" rx="1" fill="#565d62" />
+                      <circle cx="-15" cy="0" r="3" fill="#eab48c" />
+                    </g>
+                  </g>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="7.5"
+                    fill="#FFEA00"
+                    stroke="#c9b805"
+                    stroke-width="1.2"
+                  />
+                  <rect x="-5" y="-1" width="10" height="2" rx="1" fill="#c9b805" />
+                  <rect x="-10" y="-3.5" width="3" height="7" rx="1.5" fill="#d8c606" />
+                </g>
+              </g>
+            </g>
+            <g id="bubPos" transform="translate(-122,-161) scale(1.5)">
+              <g class="bub" id="bubble" style="filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45))">
+                <g id="bubIn">
+                  <path
+                    id="bubP"
+                    d="M12 0 H196 Q208 0 208 12 V52 Q208 64 196 64 H104 L84 84 L86 64 H12 Q0 64 0 52 V12 Q0 0 12 0Z"
+                    fill="#fff"
+                    stroke="#FFEA00"
+                    stroke-width="1.5"
+                  />
+                  <text class="bt" x="104" y="28" text-anchor="middle" id="bt1"></text>
+                  <text class="bt" x="104" y="51" text-anchor="middle" id="bt2"></text>
+                  <g id="bubBtn" style="display: none; cursor: pointer">
+                    <rect x="26" y="66" width="156" height="30" rx="15" fill="#15191c" />
+                    <text
+                      x="104"
+                      y="87.5"
+                      text-anchor="middle"
+                      font-family="Barlow,Arial,sans-serif"
+                      font-weight="600"
+                      font-size="17"
+                      letter-spacing=".5"
+                    >
+                      LAGA IGEN ↻
+                    </text>
+                  </g>
+                </g>
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Hem -->
+        <section class="wcard" id="c-hem" data-stop="hem">
+          <h1 class="sr">LEOB AB – Linräckesspecialisten</h1>
+          <div class="lb">
+            <img class="logo" src="img/logo.svg" alt="" width="434" height="173" /><svg
+              class="tagl"
+              viewBox="0 0 400 46"
+              aria-hidden="true"
+            >
+              <text
+                x="0"
+                y="36"
+                textLength="400"
+                lengthAdjust="spacingAndGlyphs"
+                fill="#FFEA00"
+                font-size="38.6"
+                font-weight="500"
+                font-family="inherit"
+              >
+                Linräckesspecialisten
+              </text>
+            </svg>
+          </div>
+          <p>
+            <span class="slogan"
+              >Räcken längs din fil,<br class="mbr" />
+              för trygghet i varje mil</span
+            ><br /><span class="hemtxt"
+              >Följ vägen för att hänga med på vår resa eller följ vägskylten för att kontakta oss
+              redan nu.</span
+            >
+          </p>
+          <button class="tip" data-act="drivestart">
+            Scrolla för att köra<svg class="arr" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </section>
+
+        <!-- 1 Om -->
+        <section class="wcard" id="c-om" data-stop="om">
+          <span class="eyebrow">Om LEOB</span>
+          <div class="split">
+            <div>
+              <h2>Arbetar med vägräcken sedan 1999</h2>
+              <p>
+                Ett företag med lång erfarenhet som bygger, monterar och reparerar vägräcken. Vi gör
+                uppdrag för andra företag med ett tydligt mål i sikte, att skapa en tryggare färd
+                för varje resenär.
+              </p>
+              <div class="partners">
+                <div class="plogos">
+                  <span>Skanska</span><span>NCC</span><span>Peab</span><span>Svevia</span>
+                </div>
+              </div>
+            </div>
+            <div class="photo">
+              <img
+                src="img/kontor.jpg"
+                alt="LEOB AB:s kontor och verkstad"
+                width="1400"
+                height="1050"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- 2 Sverige & utlandet -->
+        <section class="wcard" id="c-utland" data-stop="utland">
+          <span class="eyebrow">Från norr till söder</span>
+          <h2>Oavsett vart vägen går,<br />säkrar vi dina spår</h2>
+          <div class="split">
+            <div class="photo">
+              <img
+                src="img/vag-soluppgang.jpg"
+                alt="Väg med vägräcken i morgonsol"
+                width="1400"
+                height="788"
+              />
+            </div>
+            <p>
+              Vi utgår från vårt kontor i Gamleby strax utanför Västervik men utför uppdrag både
+              inrikes och utrikes.
+            </p>
+          </div>
+        </section>
+
+        <!-- 3 Akut -->
+        <section class="wcard" id="c-akut" data-stop="akut">
+          <span class="eyebrow">Olycka</span>
+          <h2>Oj nej, har ett räcke gått sönder?</h2>
+          <p>
+            Har en olycka skett och ett räcke gått sönder? Då finns vi där, säkrar vägen och
+            reparerar skadan så du kan färdas med trygghet igen.
+          </p>
+          <div class="row">
+            <button class="btn" data-act="kontakt">Begär offert</button>
+          </div>
+        </section>
+
+        <!-- 4 Tjänster -->
+        <section class="wcard" id="c-tjanster" data-stop="tjanster">
+          <span class="eyebrow">Tjänster</span>
+          <h2>Det här gör vi</h2>
+          <div class="cards">
+            <article class="card">
+              <div class="photo">
+                <img
+                  src="img/prylbil1.jpg"
+                  alt="Montörer slår ner räckesstolpar med maskin"
+                  width="1050"
+                  height="1400"
+                />
+              </div>
+              <div class="t">
+                <h3>Nya vägräcken</h3>
+                <p>Montage längs vägar, broar och motorvägar.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="photo">
+                <img
+                  src="img/montagebil.jpg"
+                  alt="LEOB:s montagebil med släp"
+                  width="1050"
+                  height="1400"
+                />
+              </div>
+              <div class="t">
+                <h3>Reparationer</h3>
+                <p>Påkörda räcken återställs snabbt och säkert.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="photo">
+                <img
+                  src="img/linracke.jpg"
+                  alt="Linräcke med blå stolphättor"
+                  width="1400"
+                  height="1050"
+                />
+              </div>
+              <div class="t">
+                <h3>Linräcken</h3>
+                <p>Mitt- och sidoräcken – montage och service.</p>
+              </div>
+            </article>
+            <article class="card">
+              <div class="photo">
+                <img src="img/tma-bil2.jpg" alt="LEOB:s lastbil" width="1400" height="1050" />
+              </div>
+              <div class="t">
+                <h3>Säker arbetsplats</h3>
+                <p>Egen TMA-bil skyddar oss och trafikanterna.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 5 Fordon -->
+        <section class="wcard" id="c-fordon" data-stop="fordon">
+          <span class="eyebrow">Fordon &amp; utrustning</span>
+          <h2>Rätt maskin för varje räcke</h2>
+          <p>
+            Med rätt utrustning monterar vi enkelt. Till vårt förfogande har vi 2x montagebilar, 1x
+            prylbil, 1x TMA-bil, 1x lastbilssläp och 1x lastmaskin.
+          </p>
+          <p>Fortsätt längs vägen för att se våra bilar.</p>
+          <div class="gallery">
+            <figure>
+              <img
+                src="img/montagebil.jpg"
+                style="object-position: 50% 48%"
+                alt="Vit montagebil med släpvagn"
+                width="1050"
+                height="1400"
+              />
+              <figcaption>Montagebil</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/prylbil1.jpg"
+                style="object-position: 50% 40%"
+                alt="Lastbil med stolpslagningsaggregat i arbete"
+                width="1050"
+                height="1400"
+              />
+              <figcaption>Prylbil</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/tma-bil2.jpg"
+                style="object-position: 50% 50%"
+                alt="LEOB:s TMA-bil med kran"
+                width="1400"
+                height="1050"
+              />
+              <figcaption>TMA-bil</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- Parkering -->
+        <div class="wcard" id="c-lot" data-stop="parkering">
+          <div>
+            <strong>Parkering</strong
+            ><span class="lothint">Klicka på ett fordon för att köra det</span>
+          </div>
+          <div class="row">
+            <button class="btn small" data-act="unhitch" hidden>Koppla av släpet</button>
+          </div>
+        </div>
+        <div id="parking"></div>
+
+        <!-- Kontakt -->
+        <section class="wcard" id="c-kontakt" data-stop="kontakt">
+          <div class="kwrap">
+            <div>
+              <span class="eyebrow">Kontakt</span>
+              <h2>Kontakta oss</h2>
+              <div class="kintro">
+                <p>
+                  Tveka inte att höra av er om ni har frågor eller vill diskutera ert projekt, vi
+                  hjälper er gärna hela vägen från planering till färdigt arbete.
+                </p>
+                <p>
+                  Kontakta oss gärna vid intresse av våra tjänster. För att kunna ta fram en korrekt
+                  och konkurrenskraftig offert ber vi vid förfrågan om en mängdförteckning över
+                  arbetet. Denna ska innehålla information om både omfattning samt vilken typ av
+                  räcke som projektet kräver. När underlaget är mottaget återkommer vi med en offert
+                  för arbetet.
+                </p>
+              </div>
+              <div class="row" style="margin-top: 24px">
+                <button class="pillbtn" data-act="visit">
+                  Hitta kontaktuppgifter<svg
+                    class="arr"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    style="transform: rotate(-90deg)"
+                  >
+                    <path
+                      d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <form class="kform" novalidate hidden>
+              <label>Namn<input name="namn" autocomplete="name" /></label>
+              <label>Företag (valfritt)<input name="foretag" autocomplete="organization" /></label>
+              <label>Telefon<input name="telefon" type="tel" autocomplete="tel" /></label>
+              <label>E-post<input name="epost" type="email" autocomplete="email" /></label>
+              <label
+                >Ärende<select name="arende">
+                  <option>Reparation av räcke</option>
+                  <option>Nytt vägräcke</option>
+                  <option>Linräcke</option>
+                  <option>TMA / trafiksäkerhet</option>
+                  <option>Uppdrag utomlands</option>
+                  <option>Annat</option>
+                </select></label
+              >
+              <label>Plats (väg/ort)<input name="plats" /></label>
+              <label class="full">Meddelande<textarea name="meddelande"></textarea></label>
+              <div class="full row">
+                <button class="btn" type="submit">Skicka förfrågan</button>
+              </div>
+              <p class="formMsg" hidden></p>
+            </form>
+          </div>
+        </section>
+
+        <!-- Kontaktpersoner (ovanför kontoret) -->
+        <div class="wcard pcard" data-lit="kontakt kontor">
+          <strong>Niclas Sjöblom</strong><span>VD / prylbilsförare / montör</span
+          ><a href="tel:+46702308344">070-230 83 44</a>
+        </div>
+        <div class="wcard pcard" data-lit="kontakt kontor">
+          <strong>Björn Sjöblom</strong><span>Ekonomiansvarig / Arbetskoordinator / montör</span
+          ><a href="tel:+46705086477">070-508 64 77</a>
+        </div>
+        <div class="wcard pcard" data-lit="kontakt kontor">
+          <strong>Anders Nord</strong><span>Prylbilsförare / montör</span
+          ><a href="tel:+46702108004">070-210 80 04</a>
+        </div>
+
+        <div id="signs"></div>
+        <div class="veh" id="trailer" hidden></div>
+        <div class="veh" id="car"></div>
+        <div class="chip" id="hint">Scrolla så kör vi ↓</div>
+        <div class="chip" id="choose" style="opacity: 0">Välj väg</div>
+        <div id="driver">
+          <svg viewBox="-18 -18 36 36" width="36" height="36">
+            <ellipse cx="2" cy="3" rx="13" ry="9" fill="#000" opacity=".3" />
+            <rect class="lg l1" x="-6" y="-3" width="5" height="12" rx="2.5" fill="#2d3741" />
+            <rect class="lg l2" x="1" y="-3" width="5" height="12" rx="2.5" fill="#2d3741" />
+            <rect class="arm a1" x="-15" y="-5" width="4.5" height="11" rx="2.2" fill="#d9e83a" />
+            <rect class="arm a2" x="10.5" y="-5" width="4.5" height="11" rx="2.2" fill="#d9e83a" />
+            <ellipse cx="0" cy="0" rx="11" ry="6.5" fill="#e3f23a" />
+            <rect x="-11" y="-.8" width="22" height="2" fill="#e8eef0" />
+            <circle cx="0" cy="-2.5" r="5.2" fill="#eab48c" />
+            <path
+              d="M-4.6 -1.5 A4.8 4.8 0 0 1 4.6 -1.5 L4.2 1 L-4.2 1Z"
+              fill="#FFEA00"
+              transform="translate(0,.8)"
+            />
+            <circle cx="-1.8" cy="-5.6" r=".8" fill="#2a1d14" />
+            <circle cx="1.8" cy="-5.6" r=".8" fill="#2a1d14" />
+          </svg>
+        </div>
+        <div id="carSay">Oj då! Ett trasigt räcke!</div>
+      </div>
+    </div>
+
+    <div id="sheet" aria-live="polite"></div>
+
+    <button id="minimap" aria-label="Visa hela kartan">
+      <img id="mmImg" alt="" />
+      <div id="mmCar"></div>
+      <span class="tag">Karta ⤢</span>
+    </button>
+    <div id="mapModal" hidden>
+      <div class="map-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+        <div class="map-head">
+          <div>
+            <h3 id="mapTitle">Kartan</h3>
+            <p>Tryck på en plats för att åka dit.</p>
+          </div>
+          <button class="btn ghost small" id="mapClose">Stäng ✕</button>
+        </div>
+        <div class="map-body">
+          <div id="fmWorld">
+            <img id="fmImg" alt="Karta över hela området" />
+            <div id="fmView"></div>
+            <div id="fmLabels"></div>
+            <div class="pin" id="fmCar"></div>
+            <div class="youare" id="fmYou">Du är här</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button id="ofBack" class="pillbtn" type="button">
+      <svg class="arr" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(90deg)">
+        <path
+          d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        /></svg
+      >Tillbaka till vägen
+    </button>
+    <div id="fade"></div>
+    <div id="toast"></div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

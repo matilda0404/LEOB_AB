@@ -1,0 +1,239 @@
+/* =====================================================================
+   Responsivitet – grundstilarna är skrivna för laptop/desktop (>= 900 px).
+   Brytpunkter (samma som i JS):
+     mobil < 700 · platta 700–899 · laptop 900–1199 · desktop >= 1200
+   ===================================================================== */
+
+/* ---------- Laptop 900–1199: innehållsbredd 850 px ---------- */
+@media (min-width: 900px) and (max-width: 1199px) {
+  header.top {
+    padding: 0 calc((100vw - 850px) / 2);
+  }
+
+  header.top .brand img {
+    height: 20px;
+  }
+
+  #carSay {
+    font-size: 25.7px;
+  }
+
+  .bt {
+    font-size: 17.14px;
+  }
+}
+
+/* ---------- Mobil och platta < 900 ---------- */
+@media (max-width: 899px) {
+  /* Mindre typskala: det som är 18 på desktop blir 14 */
+  :root {
+    --fs-heading: calc(18px / var(--z, 0.8));
+    --fs-text: calc(14px / var(--z, 0.8));
+    --fs-contact: calc(18px / var(--z, 0.8));
+  }
+
+  header.top nav a {
+    font-size: 14px;
+  }
+
+  /* Minikartan flyttas upp till höger under headern */
+  #minimap {
+    top: 74px;
+    right: 8px;
+    bottom: auto;
+    width: 68px;
+    height: 68px;
+  }
+
+  #minimap .tag {
+    display: none;
+  }
+
+  /* Korten blir en kolumn */
+  .wcard {
+    padding: 26px 28px 30px;
+    border-radius: 26px;
+  }
+
+  .wcard .split,
+  .wcard form.kform {
+    grid-template-columns: 1fr;
+  }
+
+  .wcard .btn {
+    padding: 16px 24px;
+  }
+
+  .wcard .card .photo {
+    height: 170px;
+  }
+
+  .wcard .card h3 {
+    overflow-wrap: anywhere;
+  }
+
+  .lb {
+    width: 300px;
+    margin-bottom: 12px;
+  }
+
+  .plogos span {
+    font-size: 22px;
+  }
+
+  #c-utland .photo {
+    aspect-ratio: auto;
+  }
+
+  #c-utland img {
+    height: 180px;
+    object-fit: cover;
+  }
+}
+
+/* ---------- Platta 700–899: hela menyn behålls, innehållsbredd 650 px ---------- */
+@media (min-width: 700px) and (max-width: 899px) {
+  header.top {
+    padding: 0 calc((100vw - 650px) / 2);
+  }
+
+  header.top .brand img {
+    height: 22px;
+  }
+
+  header.top nav {
+    gap: 22px;
+  }
+
+  header.top nav a {
+    display: inline-block;
+  }
+}
+
+/* ---------- Mobil < 700 ---------- */
+@media (max-width: 699px) {
+  /* Fast innehållsbredd 358 px */
+  header.top {
+    padding: 0 max(16px, calc((100vw - 358px) / 2));
+  }
+
+  header.top .brand img {
+    height: 20px;
+  }
+
+  /* Hamburgarmeny */
+  header.top nav a {
+    display: block;
+  }
+
+  header.top .burger {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 44px;
+    height: 44px;
+    margin-right: -11px;
+    padding: 0 11px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  header.top .burger span {
+    display: block;
+    height: 2px;
+    width: 22px;
+    background: var(--color-heading);
+    border-radius: 2px;
+    transition:
+      transform 0.2s,
+      opacity 0.2s;
+  }
+
+  /* Hamburgaren blir ett kryss när menyn är öppen */
+  header.top nav.open .burger span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  header.top nav.open .burger span:nth-child(2) {
+    opacity: 0;
+  }
+
+  header.top nav.open .burger span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  header.top nav .links {
+    display: none;
+    position: fixed;
+    top: 66px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    padding: 8px 16px 16px;
+    background: rgba(1, 14, 14, 0.97);
+    border-bottom: 1px solid rgba(150, 173, 197, 0.25);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  header.top nav.open .links {
+    display: flex;
+  }
+
+  /* Ingen streckad linje i den utfällda menyn – aktiv länk blir gul i stället */
+  header.top nav .links a {
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(150, 173, 197, 0.15);
+    background: none;
+  }
+
+  header.top nav .links a:last-child {
+    border-bottom: 0;
+  }
+
+  header.top nav .links a.on {
+    color: var(--color-accent);
+  }
+
+  /* Bilens pratbubbla förankras närmare bilen */
+  #carSay {
+    transform: translate(-54px, -100%) translateY(8px);
+  }
+
+  #carSay.on {
+    transform: translate(-54px, -100%);
+  }
+
+  /* Fordonsgalleri: bildtext under bilden */
+  #c-fordon .gallery figure {
+    overflow: visible;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  #c-fordon .gallery img {
+    display: block;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  #c-fordon .gallery figcaption {
+    position: static;
+    padding: 6px 0 0;
+    background: none;
+    border: 0;
+    white-space: normal;
+  }
+
+  /* Hemtexten radbryts smalare */
+  br.mbr {
+    display: inline;
+  }
+
+  .hemtxt {
+    display: inline-block;
+    max-width: 10.5em;
+  }
+}
