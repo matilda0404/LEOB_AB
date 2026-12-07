@@ -64,7 +64,7 @@
   background: rgba(150, 173, 197, 0.18);
   color: var(--color-label);
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: var(--font-weight-body);
   font-size: var(--fs-text);
   line-height: normal;
   cursor: pointer;
@@ -106,7 +106,7 @@
   padding: 8px 20px;
   margin-top: 22px;
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: var(--font-weight-body);
   font-size: var(--fs-text);
   line-height: 1.2;
   transition:
@@ -211,7 +211,7 @@ body.ofz2 #ofBack {
 
 .wcard p {
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: var(--font-weight-body);
   font-size: var(--fs-text);
   color: var(--color-body);
 }
@@ -314,10 +314,6 @@ body.ofz2 #ofBack {
 /* ---------- Om ---------- */
 #c-om .split {
   grid-template-columns: 1fr;
-}
-
-#c-om .photo {
-  display: none;
 }
 
 /* Samarbetspartners som textlogotyper */
@@ -435,7 +431,7 @@ body.ofz2 #ofBack {
   border-left: 3px solid var(--color-accent);
   background: rgba(14, 19, 16, 0.85);
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: var(--font-weight-body);
   font-size: var(--fs-text);
   line-height: normal;
   letter-spacing: 0.04em;
@@ -518,7 +514,7 @@ form.kform textarea {
   margin-top: 5px;
   padding: 10px 12px;
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: var(--font-weight-body);
   font-size: var(--fs-text);
   line-height: normal;
   color: var(--color-body);
@@ -577,7 +573,7 @@ form.kform textarea {
 
 .wcard.pcard span {
   font-family: var(--font-body);
-  font-weight: 300;
+  font-weight: var(--font-weight-body);
   font-size: var(--fs-text);
   line-height: 1.3;
   color: var(--color-label);
@@ -660,6 +656,9 @@ body.ofz2 .ofline {
   top: 0;
   transform-origin: 50% 50%;
   pointer-events: none;
+
+  /* eget lager: fordonen flyttas varje bildruta utan att världen målas om */
+  will-change: transform;
 }
 
 .veh svg,

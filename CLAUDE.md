@@ -29,7 +29,9 @@ leob-ab/
 ├── js/                   # ES-moduler uppdelade per ansvar (konfiguration,
 │                         # vägar/geometri, bil, kamera, inmatning, UI …)
 │                         # med main.js som startpunkt
-├── img/                  # Bilder och SVG-grafik (logotyp, foton, skyltar)
+├── img/                  # Bilder som sajten använder (logotyp, foton i WebP, ljuskäglor)
+├── assets/original/      # Originalbilder i full upplösning, används inte direkt av sajten
+│                         # (publiceras inte; skala om härifrån vid behov)
 ├── tests/                # Playwright-tester (responsive.spec.js m.fl.)
 ├── .claude/agents/       # Agentteamet (en fil per expert)
 ├── .vscode/              # Rekommenderade tillägg och editorinställningar
@@ -79,7 +81,7 @@ Inga ramverk och inga onödiga beroenden. Lägg bara till ett beroende efter avs
 ### Typsnitt
 
 - **Kororo** (finns ej som fil → fallback **Barlow**) – rubriker och labels.
-- **EB Garamond 300** – brödtext.
+- **EB Garamond 400** – brödtext. Brandguiden anger 300, men EB Garamond börjar på 400 (lättaste vikten som finns), så brödtexten använder 400 (`--font-weight-body` i `css/tokens.css`).
 - **Barlow 600, VERSALER** – knappar och meny.
 
 ## Teamets arbetssätt

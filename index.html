@@ -66,14 +66,46 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700;800&family=EB+Garamond:ital,wght@0,300;1,300&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,800;1,600&family=Barlow+Condensed:wght@700;800&family=EB+Garamond:wght@400&display=swap"
       rel="stylesheet"
     />
+    <!-- Alla JS-moduler hämtas parallellt direkt i stället för nivå för nivå via import.
+         Håll listan i synk med js/ (main.js och allt den importerar). -->
+    <link rel="modulepreload" href="js/main.js" />
+    <link rel="modulepreload" href="js/config.js" />
+    <link rel="modulepreload" href="js/util.js" />
+    <link rel="modulepreload" href="js/state.js" />
+    <link rel="modulepreload" href="js/routes.js" />
+    <link rel="modulepreload" href="js/signs.js" />
+    <link rel="modulepreload" href="js/layout.js" />
+    <link rel="modulepreload" href="js/parkingLot.js" />
+    <link rel="modulepreload" href="js/world.js" />
+    <link rel="modulepreload" href="js/scene.js" />
+    <link rel="modulepreload" href="js/car.js" />
+    <link rel="modulepreload" href="js/camera.js" />
+    <link rel="modulepreload" href="js/stops.js" />
+    <link rel="modulepreload" href="js/driving.js" />
+    <link rel="modulepreload" href="js/parking.js" />
+    <link rel="modulepreload" href="js/office.js" />
+    <link rel="modulepreload" href="js/map.js" />
+    <link rel="modulepreload" href="js/menu.js" />
+    <link rel="modulepreload" href="js/geometry.js" />
+    <link rel="modulepreload" href="js/colors.js" />
+    <link rel="modulepreload" href="js/roads.js" />
+    <link rel="modulepreload" href="js/vehicles.js" />
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />
     <link rel="stylesheet" href="css/responsive.css" />
+    <!-- utan JS visas kartan direkt (annars döljs den tills JS placerat allt, se layout.css) -->
+    <noscript>
+      <style>
+        #view {
+          visibility: visible !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <header class="top">
@@ -81,12 +113,6 @@
         ><img src="img/logo.svg" alt="" width="376" height="71"
       /></a>
       <nav aria-label="Huvudmeny">
-        <div class="links" id="navLinks">
-          <a href="#hem" data-go="hem" data-sec="hem om utland">Hem</a>
-          <a href="#tjanster" data-go="akut" data-sec="akut tjanster">Tjänster</a>
-          <a href="#fordon" data-go="fordon" data-sec="fordon parkering">Fordon</a>
-          <a href="#kontakt" data-act="kontakt" data-sec="kontakt">Kontakt</a>
-        </div>
         <button
           class="burger"
           type="button"
@@ -96,6 +122,12 @@
         >
           <span></span><span></span><span></span>
         </button>
+        <div class="links" id="navLinks">
+          <a href="#hem" data-go="hem" data-sec="hem om utland">Hem</a>
+          <a href="#tjanster" data-go="akut" data-sec="akut tjanster">Tjänster</a>
+          <a href="#fordon" data-go="fordon" data-sec="fordon parkering">Fordon</a>
+          <a href="#kontakt" data-act="kontakt" data-sec="kontakt">Kontakt</a>
+        </div>
       </nav>
     </header>
 
@@ -323,14 +355,6 @@
                 </ul>
               </div>
             </div>
-            <div class="photo">
-              <img
-                src="img/kontor.jpg"
-                alt="LEOB AB:s kontor och verkstad"
-                width="1400"
-                height="1050"
-              />
-            </div>
           </div>
         </section>
 
@@ -344,10 +368,12 @@
           <div class="split">
             <div class="photo">
               <img
-                src="img/vag-soluppgang.jpg"
+                loading="lazy"
+                decoding="async"
+                src="img/vag-soluppgang.webp"
                 alt="Väg med vägräcken i morgonsol"
-                width="1400"
-                height="788"
+                width="800"
+                height="450"
               />
             </div>
             <p>
@@ -378,10 +404,12 @@
             <article class="card">
               <div class="photo">
                 <img
-                  src="img/prylbil1.jpg"
+                  loading="lazy"
+                  decoding="async"
+                  src="img/prylbil1.webp"
                   alt="Montörer slår ner räckesstolpar med maskin"
-                  width="1050"
-                  height="1400"
+                  width="800"
+                  height="1067"
                 />
               </div>
               <div class="t">
@@ -392,10 +420,12 @@
             <article class="card">
               <div class="photo">
                 <img
-                  src="img/montagebil.jpg"
+                  loading="lazy"
+                  decoding="async"
+                  src="img/montagebil.webp"
                   alt="LEOB:s montagebil med släp"
-                  width="1050"
-                  height="1400"
+                  width="800"
+                  height="1067"
                 />
               </div>
               <div class="t">
@@ -406,10 +436,12 @@
             <article class="card">
               <div class="photo">
                 <img
-                  src="img/linracke.jpg"
+                  loading="lazy"
+                  decoding="async"
+                  src="img/linracke.webp"
                   alt="Linräcke med blå stolphättor"
-                  width="1400"
-                  height="1050"
+                  width="800"
+                  height="600"
                 />
               </div>
               <div class="t">
@@ -420,10 +452,12 @@
             <article class="card">
               <div class="photo">
                 <img
-                  src="img/tma-bil2.jpg"
+                  loading="lazy"
+                  decoding="async"
+                  src="img/tma-bil2.webp"
                   alt="LEOB:s TMA-bil med kran"
-                  width="1400"
-                  height="1050"
+                  width="800"
+                  height="600"
                 />
               </div>
               <div class="t">
@@ -446,31 +480,37 @@
           <div class="gallery">
             <figure>
               <img
+                loading="lazy"
+                decoding="async"
                 class="pic-montagebil"
-                src="img/montagebil.jpg"
+                src="img/montagebil.webp"
                 alt="Vit montagebil med släpvagn"
-                width="1050"
-                height="1400"
+                width="800"
+                height="1067"
               />
               <figcaption>Montagebil</figcaption>
             </figure>
             <figure>
               <img
+                loading="lazy"
+                decoding="async"
                 class="pic-prylbil"
-                src="img/prylbil1.jpg"
+                src="img/prylbil1.webp"
                 alt="Lastbil med stolpslagningsaggregat i arbete"
-                width="1050"
-                height="1400"
+                width="800"
+                height="1067"
               />
               <figcaption>Prylbil</figcaption>
             </figure>
             <figure>
               <img
+                loading="lazy"
+                decoding="async"
                 class="pic-tma"
-                src="img/tma-bil2.jpg"
+                src="img/tma-bil2.webp"
                 alt="LEOB:s TMA-bil med kran"
-                width="1400"
-                height="1050"
+                width="800"
+                height="600"
               />
               <figcaption>TMA-bil</figcaption>
             </figure>

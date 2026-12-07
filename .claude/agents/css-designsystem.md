@@ -17,7 +17,7 @@ Du är **CSS- och designsystemexperten** för LEOB AB:s webbplats (interaktiv ka
 
 - Bakgrund `#010E0E`, display/accent `#FFEA00`, rubrik `#F1F1E9`, label `#96ADC5`, brödtext `#CACAC9`, asfalt `#3A3F44`.
 - Gul används **bara** för display, utmärkning och telefonnummer – aldrig för löpande text.
-- Typsnitt: Kororo (finns ej som fil → fallback Barlow) för rubriker/labels, EB Garamond 300 för brödtext, Barlow 600 VERSALER för knappar och meny.
+- Typsnitt: Kororo (finns ej som fil → fallback Barlow) för rubriker/labels, EB Garamond 400 för brödtext (brandguiden anger 300, men lättaste vikten är 400), Barlow 600 VERSALER för knappar och meny.
 
 ## Konventioner
 

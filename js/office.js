@@ -8,7 +8,6 @@ import { firstS } from './geometry.js';
 import { routes } from './routes.js';
 import { state, officeY } from './state.js';
 
-const world = byId('world');
 const backButton = byId('ofBack');
 const driver = byId('driver');
 const personCards = $$('.pcard');
@@ -116,7 +115,6 @@ export function openOffice() {
   state.officeBusy = true;
   state.targetS = officeParkS();
   document.body.classList.add('ofz');
-  world.classList.add('sharp'); // skarp text vid inzoomning (ingen will-change)
   cardKey = null;
   layoutOfficeZoom();
   // vänta tills bilen parkerat, visa sedan korten (ofz2) och flytta fokus till "Tillbaka"
@@ -141,9 +139,6 @@ export function closeOffice(back) {
   state.officeToken++;
   driver.classList.remove('on', 'step');
   document.body.classList.remove('ofz', 'ofz2');
-  setTimeout(() => {
-    if (!state.officeOpen) world.classList.remove('sharp');
-  }, 1800);
   if (back === true) {
     state.officeReturn = true;
     // fokus tillbaka till knappen som öppnade kontoret (knappen "Tillbaka" döljs)

@@ -236,3 +236,46 @@ export function applyCam() {
   [cam.x, cam.y] = clampToWorld(v, cam.x, cam.y);
   world.style.transform = `translate(${v.ax - cam.x * v.z}px,${v.ay - cam.y * v.z}px) scale(${v.z})`;
 }
+
+/*
+ * Skarp text på kontoret. #world är normalt ett eget lager (will-change: transform) som
+ * rastras i den zoom det skapades i; vid kontorets kraftiga inzoomning blir texten då suddig.
+ * Klassen "sharp" tar bort lagret så att världen målas i exakt skala – men bara när kameran
+ * står still: rör sig kameran utan lager måste hela världen målas om varje bildruta (~1 fps).
+ * Lagret som skapas när kameran lämnar kontoret har kontorets zoom; när kameran stannat
+ * görs det om (en bildruta utan lager) så att det rastras i den nya zoomen.
+ */
+let worldSharp = false;
+let rescalePending = false;
+let rescaleFrame = false;
+let lastCam = '';
+
+function setWorldSharp(on) {
+  if (on === worldSharp) return;
+  worldSharp = on;
+  world.classList.toggle('sharp', on);
+}
+
+/** Anropas varje bildruta efter applyCam(). */
+export function updateWorldSharpness() {
+  // kameran står still om den inte flyttats sedan förra bildrutan
+  const camKey = `${state.cam.x},${state.cam.y},${state.zoom}`;
+  const settled = camKey === lastCam;
+  lastCam = camKey;
+  if (settled && state.officeOpen) {
+    setWorldSharp(true);
+    return;
+  }
+  if (worldSharp) {
+    // lagret skapas nu i aktuell zoom – efter en omskalningsbildruta behövs inget mer
+    rescalePending = !rescaleFrame;
+    rescaleFrame = false;
+    setWorldSharp(false);
+    return;
+  }
+  if (rescalePending && settled) {
+    rescalePending = false;
+    rescaleFrame = true;
+    setWorldSharp(true);
+  }
+}

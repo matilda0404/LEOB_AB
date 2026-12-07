@@ -46,6 +46,7 @@ leob-ab/
 ├── css/                  # Stilar, uppdelade per ansvar
 ├── js/                   # JavaScript som ES-moduler, uppdelade per ansvar (main.js startar)
 ├── img/                  # Bilder och SVG-grafik
+├── assets/original/      # Originalbilder i full upplösning, används inte direkt av sajten
 ├── tests/                # Playwright-tester
 ├── .claude/agents/       # Claude Code-agentteamet
 ├── .vscode/              # Editorinställningar och rekommenderade tillägg
@@ -82,7 +83,7 @@ Starta Claude Code (via tillägget i VS Code eller `claude` i terminalen) och sk
 
 ## Publicera
 
-Sajten är statisk – det som ska publiceras är `index.html` samt mapparna `css/`, `js/` och `img/`. Den fungerar på **vilken webbhost som helst**: ett vanligt webbhotell (ladda upp via FTP/SFTP), GitHub Pages, Netlify, Cloudflare Pages, Vercel m.fl. Inget byggsteg behövs; `node_modules/`, `tests/` och konfigurationsfilerna behöver inte laddas upp.
+Sajten är statisk – det som ska publiceras är `index.html` samt mapparna `css/`, `js/` och `img/`. Den fungerar på **vilken webbhost som helst**: ett vanligt webbhotell (ladda upp via FTP/SFTP), GitHub Pages, Netlify, Cloudflare Pages, Vercel m.fl. Inget byggsteg behövs; `assets/` (originalbilder), `node_modules/`, `tests/` och konfigurationsfilerna behöver inte laddas upp.
 
 Eftersom JavaScript laddas som ES-moduler måste sidan visas via en webbserver (`http://` eller `https://`), inte genom att dubbelklicka på `index.html`.
 

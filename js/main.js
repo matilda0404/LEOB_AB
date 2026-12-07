@@ -2,11 +2,11 @@
  * Startpunkt för kartmotorn: initierar världen i rätt ordning, kopplar
  * inmatning (scroll, svep, tangenter, klick, fokus) och kör huvudloopen.
  *
- * OBS: ordningen på initieringen och på resize-lyssnarna är densamma som i
- * originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
+ * OBS: ordningen på initieringen och på layoutstegen vid storleksändring är
+ * densamma som i originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
  */
 import { REDUCE_MOTION } from './config.js';
-import { byId, clamp } from './util.js';
+import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state } from './state.js';
 import { routes, MARKS, arcRoute, fullSegment, stopAt } from './routes.js';
 import { CHOICES, signButtons, createSigns, alignSigns, snapSigns } from './signs.js';
@@ -21,12 +21,13 @@ import {
   alignFordon,
   alignMobile,
   measureCards,
+  CARDS,
 } from './layout.js';
 import { alignLot } from './parkingLot.js';
 import { initWorldSize, drawWorld } from './world.js';
 import { initScene, scenePlay } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
-import { applyCam, camTarget, nodeNow, viewport } from './camera.js';
+import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
 import { onStop } from './stops.js';
 import {
   drive,
@@ -42,8 +43,6 @@ import { initOffice, openOffice, closeOffice, officeParkS, layoutOfficeZoom } fr
 import { initMap, makeMap, updateMini, isMapOpen } from './map.js';
 import { initMenu } from './menu.js';
 
-const onResize = (fn) => addEventListener('resize', fn);
-
 /** Personkorten; ritar om världen om kontoret flyttats (efter första ritningen). */
 function relayoutPeople() {
   if (layoutPeople() && state.worldDrawn) drawWorld();
@@ -55,21 +54,13 @@ function relayoutPeople() {
 
 // --z först: kortens textstorlek (och därmed höjderna som mäts nedan) beror på den
 applyZ();
-onResize(applyZ);
 positionCards();
 applyLaptop();
-onResize(applyLaptop);
 applyTablet();
-onResize(applyTablet);
 applyOm();
-onResize(applyOm);
-onResize(() => requestAnimationFrame(() => centerOm()));
 relayoutPeople();
-onResize(() => requestAnimationFrame(relayoutPeople));
 addEventListener('load', relayoutPeople);
-if (document.fonts) document.fonts.ready.then(relayoutPeople);
 alignFordon();
-onResize(alignFordon);
 addEventListener('load', alignFordon);
 
 initScene();
@@ -79,9 +70,7 @@ createSigns((key) => {
   choose(key);
 });
 alignSigns();
-onResize(alignSigns);
 alignMobile();
-onResize(alignMobile);
 
 initWorldSize();
 snapSigns(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
@@ -403,6 +392,7 @@ function loop(t) {
   if (Math.abs(tx - cam.x) < 0.05) cam.x = tx;
   if (Math.abs(ty - cam.y) < 0.05) cam.y = ty;
   applyCam();
+  updateWorldSharpness();
 
   updateLabels(p);
   updateMini(p);
@@ -429,16 +419,53 @@ snapSigns();
 state.worldDrawn = true;
 renderParking();
 makeMap();
+/** Allt som avgör hur världen ritas: kortens rektanglar och kontorets y. */
+const layoutKey = () => JSON.stringify(CARDS) + state.officeY;
+
+// när typsnitten laddats kan kortens höjder ha ändrats – rita bara om i så fall
 if (document.fonts) {
   document.fonts.ready.then(() => {
+    const before = layoutKey();
+    layoutPeople();
     measureCards();
-    redrawAll();
+    if (layoutKey() !== before) redrawAll();
+    else if (state.officeOpen) layoutOfficeZoom(); // layoutPeople återställde personkorten
   });
 }
-let resizeTimer;
-onResize(() => {
+
+/*
+ * Storleksändring: resize kan avfyras många gånger per bildruta, så layoutstegen körs
+ * samlat en gång i nästa bildruta. Sidhuvudets mått läses först, innan något flyttas.
+ * Världen (vägar, karta, parkering, skyltar) ritas om först när storleken slutat ändras.
+ */
+let resizeFrame = 0;
+let resizeTimer = 0;
+
+function layoutAfterResize() {
+  resizeFrame = 0;
+  holdContentEdges();
+  applyZ();
+  applyLaptop();
+  applyTablet();
+  applyOm();
+  alignFordon();
+  alignSigns();
+  alignMobile();
+  // korthöjderna mäts efter att bredderna ovan satts
+  centerOm();
+  relayoutPeople();
+  releaseContentEdges();
+}
+
+addEventListener('resize', () => {
+  if (!resizeFrame) resizeFrame = requestAnimationFrame(layoutAfterResize);
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    // i en bakgrundsflik väntar requestAnimationFrame – layouten måste vara klar före omritningen
+    if (resizeFrame) {
+      cancelAnimationFrame(resizeFrame);
+      layoutAfterResize();
+    }
     // under en parkeringsanimation ritas världen inte om (banorna används), bara skyltarna
     if (state.parkAnim) snapSigns();
     else redrawAll();
@@ -458,6 +485,8 @@ if (location.hash === '#kontakt') {
 state.poseRoute = state.route;
 state.poseS = state.s;
 jumpCameraToCar();
+// allt är placerat: visa kartan (den döljs till dess för att undvika layoutskift, se layout.css)
+document.body.classList.add('ready');
 requestAnimationFrame(loop);
 
 initMenu();

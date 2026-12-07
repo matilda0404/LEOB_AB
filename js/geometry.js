@@ -5,26 +5,82 @@
  */
 import { SVG_NS, f2 } from './util.js';
 
-const measureSvg = document.getElementById('roadSvg');
+/*
+ * Litet, osynligt SVG-element som bara används för mätning. Att mäta i den stora
+ * vägkartan (#roadSvg) gör varje mätning dyrare, eftersom den har tusentals former.
+ */
+let measureSvg = null;
+function measureRoot() {
+  if (!measureSvg) {
+    measureSvg = document.createElementNS(SVG_NS, 'svg');
+    measureSvg.setAttribute('width', '0');
+    measureSvg.setAttribute('height', '0');
+    measureSvg.setAttribute('aria-hidden', 'true');
+    measureSvg.style.position = 'absolute';
+    measureSvg.style.overflow = 'hidden';
+    document.body.appendChild(measureSvg);
+  }
+  return measureSvg;
+}
+
+/** Banan som enkla delbanor "M<start> <kommando>", eller null om den inte går att dela. */
+function splitPath(d) {
+  // bara absoluta kommandon där sista talparet är slutpunkten (L, C, Q, A)
+  if (/[^MLCQA\d\s,.\-e]/.test(d)) return null;
+  const parts = d.match(/[MLCQA][^MLCQA]*/g) || [];
+  const pieces = [];
+  let start = null;
+  for (const part of parts) {
+    const nums = part
+      .slice(1)
+      .trim()
+      .split(/[\s,]+/);
+    if (part[0] !== 'M') {
+      if (start === null) return null;
+      pieces.push(`M${start} ${part.trim()}`);
+    }
+    start = nums[nums.length - 2] + ',' + nums[nums.length - 1];
+  }
+  return pieces.length ? pieces : null;
+}
+
+/** Lägger en bana i mätelementet. */
+function measurePath(d) {
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', d);
+  measureRoot().appendChild(path);
+  return path;
+}
 
 /**
  * Mäter upp en SVG-bana.
+ * Varje delbana (linje/kurva) mäts för sig: getPointAtLength() räknar annars från
+ * banans början vid varje anrop, vilket blir kvadratiskt dyrt för långa vägar.
  * @returns {{length:number, segments:number, pts:Float32Array, d:string}}
  *   pts innehåller segments+1 punkter som [x0, y0, x1, y1, …].
  */
 export function buildLut(d) {
-  const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('d', d);
-  measureSvg.appendChild(path);
-  const length = path.getTotalLength();
+  const pieces = (splitPath(d) || [d]).map((pieceD) => {
+    const path = measurePath(pieceD);
+    return { path, length: path.getTotalLength(), from: 0 };
+  });
+  let length = 0;
+  for (const piece of pieces) {
+    piece.from = length;
+    length += piece.length;
+  }
   const segments = Math.max(2, Math.ceil(length / 4));
   const pts = new Float32Array((segments + 1) * 2);
+  let k = 0;
   for (let i = 0; i <= segments; i++) {
-    const q = path.getPointAtLength((length * i) / segments);
+    const at = (length * i) / segments;
+    while (k < pieces.length - 1 && at > pieces[k].from + pieces[k].length) k++;
+    const piece = pieces[k];
+    const q = piece.path.getPointAtLength(Math.min(piece.length, at - piece.from));
     pts[i * 2] = q.x;
     pts[i * 2 + 1] = q.y;
   }
-  path.remove();
+  for (const piece of pieces) piece.path.remove();
   return { length, segments, pts, d };
 }
 

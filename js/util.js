@@ -29,14 +29,33 @@ export function lcg(seed) {
   };
 }
 
+/*
+ * Innehållets kanter (logotypen och menyn i sidhuvudet). Vid storleksändring läses de
+ * EN gång innan korten flyttas (holdContentEdges) – annars tvingar varje läsning fram
+ * en ny layout mitt bland skrivningarna. Sidhuvudet påverkas inte av kartans kort.
+ */
+let heldEdges = null;
+
+/** Läser kanterna nu och återanvänder dem tills releaseContentEdges(). */
+export function holdContentEdges() {
+  heldEdges = null;
+  heldEdges = { left: contentLeft(), right: contentRight() };
+}
+
+export function releaseContentEdges() {
+  heldEdges = null;
+}
+
 /** Skärm-x för logotypens vänsterkant (innehållets vänsterkant), eller null. */
 export function contentLeft() {
+  if (heldEdges) return heldEdges.left;
   const logo = $('header.top .brand img');
   return logo ? logo.getBoundingClientRect().left : null;
 }
 
 /** Skärm-x för menyns högerkant (innehållets högerkant), eller null. */
 export function contentRight() {
+  if (heldEdges) return heldEdges.right;
   const nav = $('header.top nav');
   return nav ? nav.getBoundingClientRect().right : null;
 }

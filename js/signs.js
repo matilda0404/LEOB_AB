@@ -231,6 +231,26 @@ function topAlign(keys) {
 }
 
 /**
+ * En asfaltsform med omslutande ruta. getBBox() gäller bara geometrin, så linjer
+ * får en marginal på dubbla linjebredden (täcker även spetsiga hörn, miter-gräns 4).
+ */
+function asphaltShape(el) {
+  const stroke = el.getAttribute('fill') === 'none';
+  const box = el.getBBox();
+  const pad = stroke ? 2 * (parseFloat(el.getAttribute('stroke-width')) || 1) : 1;
+  return {
+    el,
+    stroke,
+    /** Kan formen träffa den lodräta linjen x mellan yTop och yBottom? */
+    covers: (x, yTop, yBottom) =>
+      x >= box.x - pad &&
+      x <= box.x + box.width + pad &&
+      box.y - pad <= yBottom &&
+      box.y + box.height + pad >= yTop,
+  };
+}
+
+/**
  * Stolpens fot alltid precis vid vägkanten under skylten: sök översta
  * vägkanten inom ±140 px från skyltens ursprungliga y.
  */
@@ -242,10 +262,9 @@ export function snapSigns() {
   for (const key in ROAD_TYPE) {
     if (routes[key]) geometries.push(cachedGeometry(key));
   }
-  // när vägarna redan är ritade används asfaltens faktiska form (fyllda ytor och breda linjer)
-  const asphalt = $$('#roadSvg .asphalt');
-  const asphaltFills = asphalt.filter((e) => e.getAttribute('fill') !== 'none');
-  const asphaltStrokes = asphalt.filter((e) => e.getAttribute('fill') === 'none');
+  // när vägarna redan är ritade används asfaltens faktiska form (fyllda ytor och breda linjer);
+  // omslutande rutor mäts en gång så att varje skylt bara testar former i närheten
+  const asphalt = $$('#roadSvg .asphalt').map(asphaltShape);
   const svg = byId('roadSvg');
 
   for (const key in CHOICES) {
@@ -276,16 +295,19 @@ export function snapSigns() {
       }
     }
     // 3) ritad asfalt: första träffen uppifrån vinner
-    if (asphaltFills.length) {
+    if (asphalt.length) {
       const pt = svg.createSVGPoint ? svg.createSVGPoint() : null;
       if (pt) {
         pt.x = x;
         let hit = null;
+        const near = asphalt.filter((shape) => shape.covers(x, y0 - SEARCH, y0 + SEARCH));
+        const fills = near.filter((shape) => !shape.stroke).map((shape) => shape.el);
+        const strokes = near.filter((shape) => shape.stroke).map((shape) => shape.el);
         for (let y = Math.round(y0 - SEARCH); y <= y0 + SEARCH; y++) {
           pt.y = y;
           if (
-            asphaltFills.some((e) => e.isPointInFill(pt)) ||
-            asphaltStrokes.some((e) => e.isPointInStroke(pt))
+            fills.some((e) => e.isPointInFill(pt)) ||
+            strokes.some((e) => e.isPointInStroke(pt))
           ) {
             hit = y;
             break;

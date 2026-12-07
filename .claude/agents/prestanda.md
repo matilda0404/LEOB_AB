@@ -10,7 +10,7 @@ Du är **prestandaexperten** för LEOB AB:s webbplats – en statisk sajt med en
 
 - **Laddning:** LCP under 2,5 s, CLS under 0,1, INP under 200 ms på en mellanklassmobil.
 - **Bilder i `img/`:** rätt format (SVG för grafik, WebP/AVIF eller optimerad JPEG för foton), rimliga dimensioner, `width`/`height`, `loading="lazy"` utanför första vyn, `fetchpriority="high"` för hjältebilden.
-- **Typsnitt:** `preconnect`, `display=swap`, bara de vikter som används (Barlow 600, EB Garamond 300 m.fl.).
+- **Typsnitt:** `preconnect`, `display=swap`, bara de vikter som används (Barlow 400/500/600/800 + kursiv 600, Barlow Condensed 700/800, EB Garamond 400).
 - **Körning:** kartmotorn ska hålla 60 fps. Animera bara `transform` och `opacity`, använd `requestAnimationFrame`, undvik layout-thrashing, passiva lyssnare, ingen onödig DOM-uppdatering per bildruta. Använd `will-change` sparsamt.
 - **Inga onödiga beroenden** – sajten ska klara sig utan byggsteg och ramverk.
 
