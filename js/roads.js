@@ -3,6 +3,7 @@
  * kantlinjer, mittlinjer), rondeller med anslutningar och motorvägens mittremsa.
  */
 import { ROAD_W } from './config.js';
+import { COLOR } from './colors.js';
 import { f2, smoothstep, toRad, unitVec } from './util.js';
 import { curveSpans, subPath } from './geometry.js';
 import {
@@ -16,6 +17,7 @@ import {
   armWidth,
   MOTORWAY_FACTOR,
   FLARE_R,
+  flareAlong,
 } from './routes.js';
 
 /** Vägtyp per väg – styr bredd, räcken och linjer. */
@@ -38,18 +40,21 @@ const ROAD_KEYS = ['ring', 'B', 'Kv', 'F', 'T', 'r3t', 'j4r', 'dw1', 'dw2'];
 const TAPER = 240;
 
 /**
- * Ritlager för både vägar och rondeller: [färg, linjebredd (rondell), streckning].
- * Index används också av roadLayer().
+ * Ritlager för både vägar och rondeller: färg, linjebredd (rondell), streckning
+ * och vad lagret är. Index används också av roadLayer().
  */
 export const ROAD_LAYERS = [
-  ['#a7b0b5', ROAD_W + 34, ''], // 0 räcken
-  ['#27302b', ROAD_W + 28, ''], // 1 vägren
-  ['#c9d0d3', ROAD_W + 38, '4 38'], // 2 räckesstolpar (bara rondeller)
-  ['#3a3f44', ROAD_W + 8, ''], // 3 asfaltkant
-  ['#e6e6df', ROAD_W, ''], // 4 vit kantlinje
-  ['#3a3f44', ROAD_W - 8, ''], // 5 asfalt
-  ['#ecece5', 4, '28 26'], // 6 mittlinje (bara vägar)
+  { color: '#a7b0b5', width: ROAD_W + 34, dash: '', rail: true }, // 0 räcken
+  { color: '#27302b', width: ROAD_W + 28, dash: '', shoulder: true }, // 1 vägren
+  { color: '#c9d0d3', width: ROAD_W + 38, dash: '4 38', posts: true }, // 2 räckesstolpar (bara rondeller)
+  { color: COLOR.asphalt, width: ROAD_W + 8, dash: '' }, // 3 asfaltkant
+  { color: '#e6e6df', width: ROAD_W, dash: '' }, // 4 vit kantlinje
+  { color: COLOR.asphalt, width: ROAD_W - 8, dash: '' }, // 5 asfalt
+  { color: '#ecece5', width: 4, dash: '28 26', centerLine: true }, // 6 mittlinje (bara vägar)
 ];
+
+/** Asfaltytor får klassen "asphalt" (skyltarna letar vägkanten bland dem). */
+const asphaltClass = (color) => (color === COLOR.asphalt ? ' class="asphalt"' : '');
 
 /** Hur mycket rondellanslutningarna breddas i respektive lager. */
 const ARM_EXTRA_BY_LAYER = { 1: 14, 3: 4, 4: 0, 5: -4 };
@@ -69,7 +74,7 @@ const RAIL = {
  * halv bredd (hw). Motorvägens mitt förskjuts så att körfältet tonas in/ut
  * mjukt mot rondellernas bredd i båda ändar.
  */
-export function roadGeometry(key) {
+function roadGeometry(key) {
   const rt = routes[key];
   const L = rt.length;
   const n = rt.segments;
@@ -145,7 +150,7 @@ function roadPolygon(g, extra, color) {
     d += (i ? 'L' : 'M') + offsetPoint(q, q.hw + extra);
   });
   for (let i = g.length - 1; i >= 0; i--) d += 'L' + offsetPoint(g[i], -(g[i].hw + extra));
-  return `<path d="${d}Z" fill="${color}"/>`;
+  return `<path${asphaltClass(color)} d="${d}Z" fill="${color}"/>`;
 }
 
 /**
@@ -203,7 +208,7 @@ function medianPosts(g, from, to) {
 
 /** Enkel streckad/heldragen linje längs en bana. */
 export function strokePath(d, color, width, dash, round = true) {
-  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}${round ? ' stroke-linejoin="round"' : ''}/>`;
+  return `<path${asphaltClass(color)} d="${d}" fill="none" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''}${round ? ' stroke-linejoin="round"' : ''}/>`;
 }
 
 /**
@@ -252,7 +257,7 @@ function centerLines(key, g, type, L) {
   for (const [s0, s1] of solidSpans) {
     const d = subPath(lut, s0, s1);
     // täck streckningen med asfalt och rita en heldragen linje ovanpå
-    out += `<path d="${d}" fill="none" stroke="#3a3f44" stroke-width="8"/><path d="${d}" fill="none" stroke="#ecece5" stroke-width="4"/>`;
+    out += `${strokePath(d, COLOR.asphalt, 8, '', false)}<path d="${d}" fill="none" stroke="#ecece5" stroke-width="4"/>`;
   }
   if (type === 'country') {
     out += [-1, 1]
@@ -297,14 +302,18 @@ function roadLayer(key, layer) {
     case 1:
       return roadPolygon(g, type === 'single' ? 13 : 14, type === 'single' ? '#3d3a2e' : '#27302b');
     case 3:
-      return roadPolygon(g, type === 'single' ? 6 : 4, type === 'single' ? '#5a5648' : '#3a3f44');
+      return roadPolygon(
+        g,
+        type === 'single' ? 6 : 4,
+        type === 'single' ? '#5a5648' : COLOR.asphalt,
+      );
     case 4:
       return type === 'two' || type === 'motorway' ? roadPolygon(g, 0, '#e6e6df') : '';
     case 5:
       return roadPolygon(
         g,
         type === 'two' || type === 'motorway' ? -4 : type === 'single' ? -1 : 3,
-        '#3a3f44',
+        COLOR.asphalt,
       );
     case 6:
       return centerLines(key, g, type, L);
@@ -331,7 +340,7 @@ function armShape(rb, arm, extra, color) {
   const outerR = RING_R + ROAD_W / 2 + extra;
   const filletR = FLARE_R - extra;
   // avrundningscirkelns mitt: (along, across) i armens koordinatsystem
-  const along = Math.sqrt((RING_R + ROAD_W / 2 + FLARE_R) ** 2 - (halfW0 + FLARE_R) ** 2);
+  const along = flareAlong(halfW0);
   const across = halfW0 + FLARE_R;
   const centerDist = Math.hypot(along, across);
   const at = (d, l) => [c.x + ux * d + nx * l, c.y + uy * d + ny * l];
@@ -347,7 +356,7 @@ function armShape(rb, arm, extra, color) {
   const B = side(-1);
   const o1 = at(along + 6, halfW);
   const o2 = at(along + 6, -halfW);
-  return `<path d="M${pt(o1)} L${pt(A.t1)} A${filletR},${filletR} 0 0 ${A.sweep} ${pt(A.t2)} L${f2(c.x)},${f2(c.y)} L${pt(B.t2)} A${filletR},${filletR} 0 0 ${1 - B.sweep} ${pt(B.t1)} L${pt(o2)} Z" fill="${color}"/>`;
+  return `<path${asphaltClass(color)} d="M${pt(o1)} L${pt(A.t1)} A${filletR},${filletR} 0 0 ${A.sweep} ${pt(A.t2)} L${f2(c.x)},${f2(c.y)} L${pt(B.t2)} A${filletR},${filletR} 0 0 ${1 - B.sweep} ${pt(B.t1)} L${pt(o2)} Z" fill="${color}"/>`;
 }
 
 /** Räckesbågar runt rondellerna – avbrutna vid varje anslutning. */
@@ -389,11 +398,10 @@ export function drawRoadNetwork() {
   const railArcs = roundaboutRailArcs();
 
   let out = '';
-  ROAD_LAYERS.forEach(([color, width, dash], layer) => {
+  ROAD_LAYERS.forEach(({ color, width, dash, rail, posts, centerLine }, layer) => {
     for (const key of ROAD_KEYS) out += roadLayer(key, layer);
-    if (dash === '28 26') return; // rondellerna har ingen mittlinje
-    const isRailLayer = color === '#a7b0b5' || dash === '4 38';
-    if (isRailLayer) {
+    if (centerLine) return; // rondellerna har ingen mittlinje
+    if (rail || posts) {
       for (const d of railArcs) out += strokePath(d, color, width, dash);
     } else {
       for (const d of rings) out += strokePath(d, color, width, dash);

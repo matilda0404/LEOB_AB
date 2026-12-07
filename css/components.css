@@ -84,6 +84,15 @@
   flex: none;
 }
 
+/* Pilen pekar nedåt som standard; modifierare vrider den */
+.arr--right {
+  transform: rotate(-90deg);
+}
+
+.arr--left {
+  transform: rotate(90deg);
+}
+
 /* Pill-knapp med gul kontur (t.ex. "Hitta kontaktuppgifter") */
 .pillbtn {
   display: inline-flex;
@@ -129,8 +138,11 @@
   font-size: 16px;
   opacity: 0;
   pointer-events: none;
+  /* dold även för tangentbord och skärmläsare; visibility växlar först när utfadningen är klar */
+  visibility: hidden;
   transition:
     opacity 0.4s ease,
+    visibility 0s linear 0.4s,
     transform 0.2s,
     box-shadow 0.25s;
 }
@@ -147,6 +159,8 @@
 body.ofz2 #ofBack {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* ---------- Innehållskort i världen ---------- */
@@ -161,7 +175,7 @@ body.ofz2 #ofBack {
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
   cursor: default;
   overflow: hidden;
-  filter: brightness(0.6) saturate(0.8);
+  filter: brightness(0.8) saturate(0.8);
   transition:
     filter 0.7s ease,
     box-shadow 0.7s ease,
@@ -223,6 +237,10 @@ body.ofz2 #ofBack {
   gap: 12px;
   flex-wrap: wrap;
   align-items: center;
+}
+
+.row--spaced {
+  margin-top: 24px;
 }
 
 /* Två kolumner: text + foto */
@@ -313,9 +331,12 @@ body.ofz2 #ofBack {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.plogos span {
+.plogos li {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-text);
@@ -388,6 +409,19 @@ body.ofz2 #ofBack {
   transition: transform 0.6s;
 }
 
+/* Bildutsnitt per fordon */
+.gallery .pic-montagebil {
+  object-position: 50% 48%;
+}
+
+.gallery .pic-prylbil {
+  object-position: 50% 40%;
+}
+
+.gallery .pic-tma {
+  object-position: 50% 50%;
+}
+
 .gallery figure:hover img {
   transform: scale(1.05);
 }
@@ -419,8 +453,9 @@ body.ofz2 #ofBack {
   background: rgba(14, 19, 16, 0.88);
 }
 
-#c-lot strong {
-  display: block;
+#c-lot h2 {
+  margin: 0;
+  letter-spacing: normal;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: var(--fs-heading);
@@ -488,12 +523,15 @@ form.kform textarea {
   line-height: normal;
   color: var(--color-body);
   background: #0f1411;
-  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border: 1.5px solid #5f6b75; /* minst 3:1 mot fältets bakgrund */
   border-radius: 9px;
 }
 
-form.kform :focus {
-  outline: none;
+form.kform input:focus-visible,
+form.kform select:focus-visible,
+form.kform textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
   border-color: var(--color-accent);
 }
 
@@ -708,9 +746,7 @@ body.ofz2 .ofline {
   position: absolute;
   transform: translate(-50%, -50%) rotate(-90deg);
   white-space: nowrap;
-  font:
-    800 26px 'Barlow Condensed',
-    sans-serif;
+  font: 800 26px var(--font-condensed);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(236, 236, 229, 0.72);
@@ -780,9 +816,9 @@ body.ofz2 .ofline {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-/* Scrolltipset är avstängt i nuvarande design */
-#hint {
-  display: none;
+/* "Välj väg" visas av JS vid korsningar */
+#choose {
+  opacity: 0;
 }
 
 /* ---------- Föraren som går till kontoret ---------- */
@@ -833,10 +869,7 @@ body.ofz2 .ofline {
   z-index: 4;
   background: #fff;
   color: var(--color-ink);
-  font:
-    700 26px 'Barlow Condensed',
-    Barlow,
-    sans-serif;
+  font: 700 26px var(--font-condensed);
   padding: 12px 22px;
   border-radius: 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -866,10 +899,7 @@ body.ofz2 .ofline {
 
 /* Vägarbetarens pratbubbla (SVG) */
 .bt {
-  font:
-    700 21px 'Barlow Condensed',
-    Barlow,
-    sans-serif;
+  font: 700 21px var(--font-condensed);
   fill: var(--color-ink);
 }
 
@@ -884,6 +914,15 @@ body.ofz2 .ofline {
 .bub.on {
   opacity: 1;
   transform: none;
+}
+
+#bubble {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* Visas och döljs av JS (inline display) */
+#bubBtn {
+  cursor: pointer;
 }
 
 #bubBtn text {
@@ -1150,9 +1189,14 @@ body.map-open #minimap {
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.map-head h3 {
+.map-head h2 {
   margin: 0;
   font-size: 28px;
+}
+
+/* Stängknappen: krysset ligger i ett eget span – håll avståndet som ett vanligt mellanslag */
+#mapClose {
+  gap: 0.25em;
 }
 
 .map-head p {
@@ -1282,11 +1326,51 @@ body.map-open #minimap {
 }
 
 /* ---------- Minskad rörelse ---------- */
-/* OBS: .sign.choose .plate har ingen egen animation (den ligger på path:first-child),
-   så glödeffekten stoppas inte här – oförändrat från originalet. */
 @media (prefers-reduced-motion: reduce) {
+  /* Oändliga animationer (blinkljus, skyltglöd) stängs av helt */
   .beacon,
-  .sign.choose .plate {
+  .sign.choose .plate path:first-child {
     animation: none;
   }
+
+  /* Övriga animationer och övergångar blir i praktiken omedelbara. Nära noll i stället
+     för none så att animationend/transitionend fortfarande avfyras för JS. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* JS-tillstånd – klasser och mått som js/ förutsätter (ägs av javascript-agenten) */
+
+/* "Välj väg" visas vid korsningar (main.js) */
+#choose.on {
+  opacity: 1;
+}
+
+/* Vägarbetsscenens storlek i världen; arbetaren är klickbar (scene.js) */
+#rscene {
+  width: 600px;
+  height: 300px;
+}
+
+#wk {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Mobil: parkeringsskylten ligger inne i parkeringsytan och får radbrytas (parkingLot.js) */
+#c-lot.wrap {
+  white-space: normal;
+}
+
+/* Skarp text vid inzoomning på kontoret (office.js) */
+#world.sharp {
+  will-change: auto;
 }

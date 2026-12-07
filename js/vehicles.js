@@ -1,6 +1,7 @@
 /*
  * Fordonen: namn, storlek och SVG-grafik (sett uppifrån, fronten uppåt).
  */
+import { COLOR } from './colors.js';
 
 /** Orange varningsljus på taket. */
 const beacon = (x, y) => `<circle class="beacon" cx="${x}" cy="${y}" r="3.8" fill="#ff9b1a"/>`;
@@ -18,10 +19,10 @@ export const VEHICLES = {
     <rect x="7" y="11" width="32" height="13" rx="4" fill="#1d2731"/>
     <rect x="0" y="16" width="4" height="7" rx="2" fill="#2a2f33"/><rect x="42" y="16" width="4" height="7" rx="2" fill="#2a2f33"/>
     <rect x="6" y="26" width="34" height="14" rx="3" fill="#e4e6e1"/>${beacon(23, 31)}
-    <rect x="3" y="42" width="40" height="3" fill="#FFEA00"/>
+    <rect x="3" y="42" width="40" height="3" fill="${COLOR.accent}"/>
     <rect x="6" y="46" width="34" height="32" rx="2" fill="#d9dcd7" stroke="#b8bcb5"/>
-    <rect x="8" y="53" width="30" height="15" rx="2.5" fill="#1f2529"/><text x="23" y="64.2" font-size="10.5" font-weight="800" letter-spacing=".6" font-family="Barlow Condensed, Barlow, sans-serif" text-anchor="middle" fill="#FFEA00">LEOB</text>
-    <rect x="3" y="79" width="40" height="5" fill="#FFEA00"/>
+    <rect x="8" y="53" width="30" height="15" rx="2.5" fill="#1f2529"/><text x="23" y="64.2" font-size="10.5" font-weight="800" letter-spacing=".6" font-family="Barlow Condensed, Barlow, sans-serif" text-anchor="middle" fill="${COLOR.accent}">LEOB</text>
+    <rect x="3" y="79" width="40" height="5" fill="${COLOR.accent}"/>
     <path d="M7 79h4l-4 5H3zM15 79h4l-4 5h-4zM23 79h4l-4 5h-4zM31 79h4l-4 5h-4zM39 79h4l-4 5h-4z" fill="#15191c"/>
     <rect x="4" y="83" width="6" height="2.5" rx="1" fill="#d42020"/><rect x="36" y="83" width="6" height="2.5" rx="1" fill="#d42020"/>`,
   },
@@ -37,8 +38,8 @@ export const VEHICLES = {
     <rect x="0" y="12" width="4" height="8" rx="2" fill="#2a2f33"/><rect x="46" y="12" width="4" height="8" rx="2" fill="#2a2f33"/>${beacon(25, 27)}
     <rect x="4" y="38" width="42" height="90" rx="2" fill="#2f5fb0"/>
     <path d="M4 60h42M4 84h42M4 106h42" stroke="#244c8f" stroke-width="2"/>
-    <rect x="8" y="40" width="34" height="26" rx="3" fill="#FFEA00"/><rect x="21" y="42" width="8" height="22" fill="#c9b805"/>
-    <rect x="17" y="68" width="16" height="56" rx="2" fill="#2a2d30"/><rect x="20" y="70" width="10" height="20" fill="#FFEA00"/><rect x="22" y="96" width="6" height="26" fill="#41464a"/>
+    <rect x="8" y="40" width="34" height="26" rx="3" fill="${COLOR.accent}"/><rect x="21" y="42" width="8" height="22" fill="#c9b805"/>
+    <rect x="17" y="68" width="16" height="56" rx="2" fill="#2a2d30"/><rect x="20" y="70" width="10" height="20" fill="${COLOR.accent}"/><rect x="22" y="96" width="6" height="26" fill="#41464a"/>
     <rect x="4" y="125" width="7" height="3" fill="#d42020"/><rect x="39" y="125" width="7" height="3" fill="#d42020"/>`,
   },
   tma: {
@@ -53,7 +54,7 @@ export const VEHICLES = {
     <rect x="0" y="12" width="4" height="8" rx="2" fill="#2a2f33"/><rect x="46" y="12" width="4" height="8" rx="2" fill="#2a2f33"/>${beacon(25, 27)}
     <rect x="6" y="38" width="38" height="22" rx="3" fill="#e2552a"/><rect x="20" y="40" width="10" height="18" fill="#b8411d"/>
     <rect x="4" y="62" width="42" height="50" rx="2" fill="#c9cdc7"/><rect x="4" y="62" width="4" height="50" fill="#2f5fb0"/><rect x="42" y="62" width="4" height="50" fill="#2f5fb0"/>
-    <rect x="4" y="113" width="42" height="27" rx="3" fill="#FFEA00"/>
+    <rect x="4" y="113" width="42" height="27" rx="3" fill="${COLOR.accent}"/>
     <path d="M8 113h6l-8 12v-6zM20 113h6l-12 18h-6zM32 113h6l-17 27h-6zM44 113h2v5l-14 22h-6zM46 128v8l-3 4h-5z" fill="#15191c"/>
     <rect x="12" y="116" width="26" height="8" rx="2" fill="#15191c"/><path d="M18 120h12m-4-3l4 3l-4 3" stroke="#ffd21a" stroke-width="1.6" fill="none"/>`,
   },
@@ -89,7 +90,7 @@ export const VEHICLES = {
     <rect x="12" y="14" width="6" height="22" fill="#d4c205"/><rect x="40" y="14" width="6" height="22" fill="#d4c205"/>
     <rect x="1" y="26" width="11" height="24" rx="3" fill="#1b1e21"/><rect x="46" y="26" width="11" height="24" rx="3" fill="#1b1e21"/>
     <rect x="1" y="72" width="11" height="24" rx="3" fill="#1b1e21"/><rect x="46" y="72" width="11" height="24" rx="3" fill="#1b1e21"/>
-    <rect x="10" y="30" width="38" height="72" rx="7" fill="#FFEA00"/>
+    <rect x="10" y="30" width="38" height="72" rx="7" fill="${COLOR.accent}"/>
     <rect x="15" y="44" width="28" height="26" rx="3" fill="#1d2731"/><rect x="17" y="46" width="24" height="22" rx="2" fill="#2c3a46"/>${beacon(29, 57)}
     <rect x="14" y="88" width="30" height="12" rx="3" fill="#3a3f44"/>`,
   },
@@ -101,8 +102,8 @@ VEHICLES.montage2.svg = VEHICLES.montage1.svg;
 /** Platsernas ordning på parkeringen (vänster till höger). */
 export const PARKING_ORDER = ['montage1', 'montage2', 'pryl', 'tma', 'slap', 'lastmaskin'];
 
-/** Komplett <svg> för ett fordon. */
+/** Komplett <svg> för ett fordon (dekor: knappar och bilen har egna namn). */
 export function vehicleSvg(id) {
   const v = VEHICLES[id];
-  return `<svg viewBox="0 0 ${v.w} ${v.h}" width="${v.w}" height="${v.h}">${v.svg()}</svg>`;
+  return `<svg viewBox="0 0 ${v.w} ${v.h}" width="${v.w}" height="${v.h}" aria-hidden="true" focusable="false">${v.svg()}</svg>`;
 }

@@ -1,12 +1,12 @@
 /*
  * Startpunkt för kartmotorn: initierar världen i rätt ordning, kopplar
- * inmatning (scroll, svep, tangenter, klick) och kör huvudloopen.
+ * inmatning (scroll, svep, tangenter, klick, fokus) och kör huvudloopen.
  *
  * OBS: ordningen på initieringen och på resize-lyssnarna är densamma som i
  * originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
  */
 import { REDUCE_MOTION } from './config.js';
-import { $ } from './util.js';
+import { byId, clamp } from './util.js';
 import { state } from './state.js';
 import { routes, MARKS, arcRoute, fullSegment, stopAt } from './routes.js';
 import { CHOICES, signButtons, createSigns, alignSigns, snapSigns } from './signs.js';
@@ -27,11 +27,19 @@ import { initWorldSize, drawWorld } from './world.js';
 import { initScene, scenePlay } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport } from './camera.js';
-import { onStop, fillSheet } from './stops.js';
-import { drive, choose, goStop, driveStart, contact, jumpCameraToCar } from './driving.js';
-import { renderParking, pick, hitchTrailer } from './parking.js';
-import { openOffice, closeOffice, officeParkS, positionBackButton } from './office.js';
-import { initMap, makeMap, updateMini, closeMap, isMapOpen } from './map.js';
+import { onStop } from './stops.js';
+import {
+  drive,
+  choose,
+  goStop,
+  driveStart,
+  contact,
+  visitOffice,
+  jumpCameraToCar,
+} from './driving.js';
+import { renderParking, hitchTrailer } from './parking.js';
+import { initOffice, openOffice, closeOffice, officeParkS, layoutOfficeZoom } from './office.js';
+import { initMap, makeMap, updateMini, isMapOpen } from './map.js';
 import { initMenu } from './menu.js';
 
 const onResize = (fn) => addEventListener('resize', fn);
@@ -39,10 +47,15 @@ const onResize = (fn) => addEventListener('resize', fn);
 /** Personkorten; ritar om världen om kontoret flyttats (efter första ritningen). */
 function relayoutPeople() {
   if (layoutPeople() && state.worldDrawn) drawWorld();
+  // layoutPeople återställer korten – är kontoret inzoomat läggs de ut på nytt
+  if (state.officeOpen) layoutOfficeZoom();
 }
 
 /* ================= Layout av kort och skyltar ================= */
 
+// --z först: kortens textstorlek (och därmed höjderna som mäts nedan) beror på den
+applyZ();
+onResize(applyZ);
 positionCards();
 applyLaptop();
 onResize(applyLaptop);
@@ -55,32 +68,28 @@ relayoutPeople();
 onResize(() => requestAnimationFrame(relayoutPeople));
 addEventListener('load', relayoutPeople);
 if (document.fonts) document.fonts.ready.then(relayoutPeople);
-applyZ();
-onResize(applyZ);
 alignFordon();
 onResize(alignFordon);
 addEventListener('load', alignFordon);
 
 initScene();
 
-createSigns(choose);
+createSigns((key) => {
+  state.signFocus = null; // kameran följer bilen igen
+  choose(key);
+});
 alignSigns();
 onResize(alignSigns);
 alignMobile();
 onResize(alignMobile);
 
 initWorldSize();
-snapSigns();
-onResize(snapSigns);
+snapSigns(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
 
 /* ================= Karta och kontor ================= */
 
 initMap();
-onResize(positionBackButton);
-$('#ofBack').addEventListener('click', () => closeOffice(true));
-addEventListener('keydown', (e) => {
-  if (state.officeOpen && e.key === 'Escape') closeOffice(true);
-});
+initOffice();
 
 /* ================= Inmatning ================= */
 
@@ -92,21 +101,27 @@ const busy = () =>
   state.officeBusy ||
   state.officeReturn;
 
+/** Scroll, svep eller piltangent: flytta målpunkten (kameran följer bilen igen). */
+function scrollBy(delta) {
+  state.signFocus = null;
+  state.targetS += delta;
+}
+
 // mushjul: flyttar målpunkten längs vägen (max 160 px per händelse)
 addEventListener(
   'wheel',
   (e) => {
-    if (e.target.closest && e.target.closest('#sheet,#mapModal')) return;
+    if (e.target.closest && e.target.closest('#mapModal')) return;
     e.preventDefault();
     if (busy()) return;
     const delta = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY; // rader → px
-    state.targetS += Math.max(-160, Math.min(160, delta));
+    scrollBy(clamp(delta, -160, 160));
   },
   { passive: false },
 );
 
 // svep på pekskärm: 2,2 px väg per px svep
-const view = $('#view');
+const view = byId('view');
 let touchY = null;
 view.addEventListener(
   'touchstart',
@@ -122,7 +137,7 @@ view.addEventListener(
     if (touchY == null) return;
     e.preventDefault();
     const y = e.touches[0].clientY;
-    if (!busy()) state.targetS += (touchY - y) * 2.2;
+    if (!busy()) scrollBy((touchY - y) * 2.2);
     touchY = y;
   },
   { passive: false },
@@ -131,22 +146,20 @@ view.addEventListener('touchend', () => {
   touchY = null;
 });
 
-// tangentbord
+// tangentbord: pilar, Page Up/Down och mellanslag kör bilen
 const KEY_STEP = { ArrowDown: 90, PageDown: 420, ' ': 420, ArrowUp: -90, PageUp: -420 };
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && isMapOpen()) {
-    closeMap();
-    return;
-  }
-  if (e.target.closest('input,textarea,select') || busy()) return;
+  const target = e.target;
+  if (!target.closest || target.closest('input,textarea,select') || busy()) return;
+  if (e.key === ' ' && target.closest('button,a[href]')) return; // mellanslag aktiverar knappen
   const step = KEY_STEP[e.key];
   if (step) {
     e.preventDefault();
-    state.targetS += step;
+    scrollBy(step);
   }
 });
 
-// klick på länkar och knappar med data-go / data-act / data-pick
+// klick (och Enter) på länkar och knappar med data-go / data-act
 document.addEventListener('click', (e) => {
   const goLink = e.target.closest('[data-go]');
   if (goLink) {
@@ -155,24 +168,20 @@ document.addEventListener('click', (e) => {
     return;
   }
   const actEl = e.target.closest('[data-act]');
-  if (actEl) {
-    const act = actEl.dataset.act;
-    if (act === 'kontakt') {
-      contact();
-    } else if (act === 'visit') {
-      if (state.mode === 'scroll' && state.route === 'K' && !state.officeBusy)
-        state.officeAuto = true;
-    } else if (act === 'drivestart') {
-      driveStart();
-    } else if (act === 'replay') {
-      scenePlay();
-    } else if (act === 'unhitch') {
-      if (state.hitched && !state.parkAnim && state.mode === 'scroll') hitchTrailer(false);
-    }
-    return;
+  if (!actEl) return;
+  e.preventDefault();
+  const act = actEl.dataset.act;
+  if (act === 'kontakt') {
+    contact();
+  } else if (act === 'visit') {
+    visitOffice();
+  } else if (act === 'drivestart') {
+    driveStart();
+  } else if (act === 'replay') {
+    scenePlay();
+  } else if (act === 'unhitch') {
+    if (state.hitched && !state.parkAnim && state.mode === 'scroll') hitchTrailer(false);
   }
-  const pickEl = e.target.closest('[data-pick]');
-  if (pickEl) pick(pickEl.dataset.pick);
 });
 
 // kontaktformuläret är inte kopplat ännu
@@ -184,21 +193,57 @@ document.addEventListener('submit', (e) => {
   message.textContent = 'Formuläret är inte kopplat ännu – ring oss på 0493-108 51 så länge.';
 });
 
-onResize(() => {
-  fillSheet(state.curStop, true);
+/* ================= Tangentbordsfokus: kameran följer ================= */
+
+// #view ska aldrig scrollas av webbläsaren när fokus hamnar i ett kort – kameran sköter det
+view.addEventListener('scroll', () => {
+  view.scrollTop = 0;
+  view.scrollLeft = 0;
 });
+
+let focusCard = null; // kort som fått tangentbordsfokus och som bilen ska köra till
+
+/** Har elementet synligt tangentbordsfokus? (inte vid musklick) */
+const keyboardFocus = (el) => {
+  try {
+    return el.matches(':focus-visible');
+  } catch {
+    return true; // äldre webbläsare utan :focus-visible
+  }
+};
+
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (!el.closest || !keyboardFocus(el)) return;
+  const sign = el.closest('#signs .sign');
+  state.signFocus = sign ? Object.keys(signButtons).find((key) => signButtons[key] === sign) : null;
+  const card = el.closest('[data-stop]') || (el.closest('#parking') && byId('c-lot'));
+  if (card) focusCard = card;
+});
+document.addEventListener('focusout', (e) => {
+  if (e.target.closest && e.target.closest('#signs .sign')) state.signFocus = null;
+});
+
+/** Kör till kortet med fokus när bilen är ledig (om kortet inte redan är aktivt). */
+function followFocus() {
+  if (!focusCard || state.mode !== 'scroll' || state.officeBusy || isMapOpen()) return;
+  const card = focusCard;
+  focusCard = null;
+  if (!card.classList.contains('lit')) goStop(card.dataset.stop);
+}
 
 /* ================= Huvudloop ================= */
 
+const chooseEl = byId('choose');
+const carSayEl = byId('carSay');
 let lastTime = 0;
-let lastNode;
+let lastNode = null;
 let lastChoosing = null;
-let lastHint = null;
 let chooseKey = null; // senaste position för "Välj väg"-etiketten
 let carSayKey = null; // senaste position för bilens pratbubbla
 
-/** Scrolläge: kör till nästa väg vid vägslut och flytta bilen mot målpunkten. */
-function updateScroll(dt) {
+/** Vid vägens slut eller början: kör vidare genom rondellen (eller stanna). */
+function handleRouteEnds() {
   const L = routes[state.route].length;
   if (state.route === 'ring') {
     // ringen: scroll förbi slutet kör genom övre rondellen ned till Om-vägen
@@ -209,41 +254,37 @@ function updateScroll(dt) {
       state.targetS = L;
       state.s = L;
     }
-  } else {
-    if (state.targetS < 0) {
-      // scroll bakåt förbi vägens början
-      if ((state.route === 'F' || state.route === 'T') && state.s < 2) {
-        // tillbaka genom mittrondellen upp till slutet av B
-        const arm = state.route === 'F' ? 'W' : 'E';
-        state.targetS = 0;
-        state.nextLock = true;
-        drive(
-          [fullSegment(arcRoute('RB2', arm, 'N')), ['B', routes.B.length, routes.B.length - 120]],
-          ['B', routes.B.length - 120],
-        );
-      } else if (
-        (state.route === 'B' || state.route === 'K') &&
-        state.s < 2 &&
-        state.targetS < -15
-      ) {
-        // tillbaka genom övre rondellen till Hem (bilen vänd)
-        state.targetS = 0;
-        const arm = state.route === 'B' ? 'S' : 'E';
-        state.nextLock = true;
-        drive([fullSegment(arcRoute('RB1', arm, 'N'))], ['ring', routes.ring.length], () => {
-          state.heading = state.headingTarget = 1;
-        });
-      } else {
-        // B/K: lite "övertänjning" innan vändningen utlöses
-        state.targetS =
-          state.route === 'B' || state.route === 'K' ? Math.max(-40, state.targetS) : 0;
-      }
-    }
-    if (state.targetS > L) state.targetS = L;
+    return;
   }
-  if (state.mode !== 'scroll') return;
+  if (state.targetS < 0) {
+    // scroll bakåt förbi vägens början
+    if ((state.route === 'F' || state.route === 'T') && state.s < 2) {
+      // tillbaka genom mittrondellen upp till slutet av B
+      const arm = state.route === 'F' ? 'W' : 'E';
+      state.targetS = 0;
+      state.nextLock = true;
+      drive(
+        [fullSegment(arcRoute('RB2', arm, 'N')), ['B', routes.B.length, routes.B.length - 120]],
+        ['B', routes.B.length - 120],
+      );
+    } else if ((state.route === 'B' || state.route === 'K') && state.s < 2 && state.targetS < -15) {
+      // tillbaka genom övre rondellen till Hem (bilen vänd)
+      state.targetS = 0;
+      const arm = state.route === 'B' ? 'S' : 'E';
+      state.nextLock = true;
+      drive([fullSegment(arcRoute('RB1', arm, 'N'))], ['ring', routes.ring.length], () => {
+        state.heading = state.headingTarget = 1;
+      });
+    } else {
+      // B/K: lite "övertänjning" innan vändningen utlöses
+      state.targetS = state.route === 'B' || state.route === 'K' ? Math.max(-40, state.targetS) : 0;
+    }
+  }
+  if (state.targetS > L) state.targetS = L;
+}
 
-  // automatiska mål: tillbaka från kontoret / fram till kontoret
+/** Automatiska mål: tillbaka från kontoret / fram till kontoret. */
+function autoTargets() {
   if (state.officeReturn) {
     if (state.route === 'K' && state.s > MARKS.kontakt + 2) state.targetS = MARKS.kontakt;
     else state.officeReturn = false;
@@ -252,8 +293,15 @@ function updateScroll(dt) {
     if (state.route === 'K' && state.s < officeParkS() - 1) state.targetS = officeParkS();
     else state.officeAuto = false;
   }
+}
 
-  state.targetS = Math.max(state.s - 350, Math.min(state.s + 350, state.targetS));
+/** Scrolläge: kör till nästa väg vid vägslut och flytta bilen mot målpunkten. */
+function updateScroll(dt) {
+  handleRouteEnds();
+  if (state.mode !== 'scroll') return;
+  autoTargets();
+
+  state.targetS = clamp(state.targetS, state.s - 350, state.s + 350);
   const prev = state.s;
   // mjuk fjäder (kritiskt dämpad): accelererar och bromsar jämnt i stället för tvärt
   if (REDUCE_MOTION) {
@@ -263,7 +311,7 @@ function updateScroll(dt) {
     const K = 0.018;
     const C = 2 * Math.sqrt(K);
     state.speed += ((state.targetS - state.s) * K - state.speed * C) * dt;
-    state.speed = Math.max(-14, Math.min(14, state.speed));
+    state.speed = clamp(state.speed, -14, 14);
     state.s += state.speed * dt;
   }
   if (Math.abs(state.targetS - state.s) < 0.05 && Math.abs(state.speed) < 0.05) {
@@ -279,7 +327,7 @@ function updateScroll(dt) {
   state.poseS = Math.max(0, state.s);
 }
 
-/** Etiketter som följer bilen: "Välj väg", scrolltipset och pratbubblan. */
+/** Etiketter som följer bilen: "Välj väg" och pratbubblan. */
 function updateLabels(p) {
   const node = nodeNow();
   if (node !== lastNode) {
@@ -289,10 +337,9 @@ function updateLabels(p) {
   }
 
   const choosing = node === 'RB2' || node === 'RB3' || node === 'J4';
-  const chooseEl = $('#choose');
   if (choosing !== lastChoosing) {
     lastChoosing = choosing;
-    chooseEl.style.opacity = choosing ? 1 : 0;
+    chooseEl.classList.toggle('on', choosing);
   }
   if (choosing) {
     const key = Math.round(p.x) + ',' + Math.round(p.y);
@@ -303,47 +350,40 @@ function updateLabels(p) {
     }
   }
 
-  const showHint = state.mode === 'scroll' && state.route === 'ring';
-  if (showHint !== lastHint) {
-    lastHint = showHint;
-    const hint = $('#hint');
-    hint.style.opacity = showHint ? 1 : 0;
-    hint.style.left = '2330px';
-    hint.style.top = '1125px';
-  }
-
   // pratbubblan följer bilen medan den visas (och placeras en sista gång när den döljs)
-  const carSay = $('#carSay');
-  const sayOn = carSay.classList.contains('on');
+  const sayOn = carSayEl.classList.contains('on');
   if (sayOn || carSayKey) {
     const key = Math.round(p.x) + ',' + Math.round(p.y);
     if (key !== carSayKey) {
       carSayKey = sayOn ? key : null;
-      carSay.style.left = p.x + 30 + 'px';
-      carSay.style.top = p.y - 60 + 'px';
+      carSayEl.style.left = p.x + 30 + 'px';
+      carSayEl.style.top = p.y - 60 + 'px';
     }
   }
 }
 
+/** Kontoret: zooma in när bilen kör förbi kontorsmarkeringen framåt, ut när den backar. */
+function updateOffice() {
+  if (state.mode !== 'scroll' || state.route !== 'K') return;
+  if (
+    !state.officeOpen &&
+    !state.officeReturn &&
+    state.s > MARKS.kontor &&
+    state.headingTarget === 0
+  )
+    openOffice();
+  else if (state.officeOpen && state.s < MARKS.kontor - 70) closeOffice();
+}
+
 function loop(t) {
   // dt i "bildrutor à 60 fps", begränsad till 0,25–3
-  const dt = lastTime ? Math.min(3, Math.max(0.25, (t - lastTime) / 16.667)) : 1;
+  const dt = lastTime ? clamp((t - lastTime) / 16.667, 0.25, 3) : 1;
   lastTime = t || 0;
 
+  followFocus();
   if (state.officeOpen && (state.mode !== 'scroll' || state.route !== 'K')) closeOffice();
   if (state.mode === 'scroll') updateScroll(dt);
-
-  // kontoret: zooma in när bilen kör förbi kontorsmarkeringen framåt
-  if (state.mode === 'scroll' && state.route === 'K') {
-    if (
-      !state.officeOpen &&
-      !state.officeReturn &&
-      state.s > MARKS.kontor &&
-      state.headingTarget === 0
-    )
-      openOffice();
-    else if (state.officeOpen && state.s < MARKS.kontor - 70) closeOffice();
-  }
+  updateOffice();
 
   const p = placeVehicle();
   const stop = state.mode === 'drive' ? null : stopAt(state.route, state.s);
@@ -378,6 +418,7 @@ function redrawAll() {
   makeMap();
   renderParking();
   snapSigns();
+  if (state.officeOpen) layoutOfficeZoom(); // linjerna till personkorten ritades om
 }
 
 alignLot();
@@ -390,20 +431,17 @@ renderParking();
 makeMap();
 if (document.fonts) {
   document.fonts.ready.then(() => {
-    alignLot();
     measureCards();
-    drawWorld();
-    makeMap();
-    renderParking();
-    snapSigns();
+    redrawAll();
   });
 }
 let resizeTimer;
 onResize(() => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    if (state.parkAnim) return;
-    redrawAll();
+    // under en parkeringsanimation ritas världen inte om (banorna används), bara skyltarna
+    if (state.parkAnim) snapSigns();
+    else redrawAll();
   }, 120);
 });
 

@@ -2,10 +2,19 @@
  * Ritar hela världens bakgrund i #roadSvg: vägnätet, kontoret, rondellöarna,
  * bron, parkeringen och gatubelysningen (med mörker där lamporna inte når).
  */
-import { IS_MOBILE, ROAD_W, WORLD_W, WORLD_H } from './config.js';
-import { byId, f2, smoothstep } from './util.js';
+import {
+  IS_MOBILE,
+  ROAD_W,
+  WORLD_W,
+  WORLD_H,
+  OFFICE,
+  OFFICE_LIT_WINDOWS,
+  officeWindows,
+} from './config.js';
+import { COLOR } from './colors.js';
+import { byId, f2, lcg, smoothstep, toDeg, toRad } from './util.js';
 import { posAt } from './geometry.js';
-import { routes, ROUNDABOUTS, RING_R, ARM_ANGLE, ROUNDABOUT_ARMS } from './routes.js';
+import { routes, PATHS, ROUNDABOUTS, RING_R, ARM_ANGLE, ROUNDABOUT_ARMS } from './routes.js';
 import {
   ROAD_TYPE,
   ROAD_LAYERS,
@@ -13,7 +22,6 @@ import {
   drawRoadNetwork,
   strokePath,
 } from './roads.js';
-import { makeWorld } from './landmarks.js';
 import { CARDS } from './layout.js';
 import { CHOICES } from './signs.js';
 import { SCENE } from './scene.js';
@@ -34,7 +42,13 @@ export function initWorldSize() {
 export function drawWorld() {
   clearGeometryCache();
   const oy = officeY();
-  const office = { x: 4110, y: oy, w: 740, yardY: oy + 250, yardH: 1630 - (oy + 250) };
+  const office = {
+    x: OFFICE.x,
+    y: oy,
+    w: OFFICE.w,
+    yardY: oy + 250,
+    yardH: OFFICE.yardBottom - (oy + 250),
+  };
 
   let roads = drawRoadNetwork();
   roads += officeSvg(office);
@@ -56,23 +70,20 @@ export function drawWorld() {
   );
   for (const key in CHOICES) blocks.push(CHOICES[key].rect);
 
-  // vägpunkter (var 3:e LUT-punkt) och rondellernas ringar
+  // vägpunkter (var 3:e LUT-punkt) och rondellernas ringar; bara de fasta vägarna,
+  // inte tillfälliga banor (rondellbågar, parkering) som skapas under körning
   const roadPts = [];
-  for (const key in routes) {
+  for (const key of Object.keys(PATHS)) {
     const t = routes[key];
     for (let i = 0; i <= t.segments; i += 3) roadPts.push(t.pts[i * 2], t.pts[i * 2 + 1]);
   }
   for (const c of Object.values(ROUNDABOUTS)) {
     for (let a = 0; a < 360; a += 8)
-      roadPts.push(
-        c.x + RING_R * Math.cos((a * Math.PI) / 180),
-        c.y + RING_R * Math.sin((a * Math.PI) / 180),
-      );
+      roadPts.push(c.x + RING_R * Math.cos(toRad(a)), c.y + RING_R * Math.sin(toRad(a)));
   }
 
-  const scenery = makeWorld(blocks, roadPts, []);
   const lamps = lampsSvg(blocks, roadPts);
-  svg.innerHTML = `<rect width="${WORLD_W}" height="${WORLD_H}" fill="#010E0E"/><g>${scenery.svg}</g>${roads}${bridge}${lot}${lamps}`;
+  svg.innerHTML = `<rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}"/>${roads}${bridge}${lot}${lamps}`;
 }
 
 /** Kontorsgården och byggnaden (framifrån, efter kontor.jpg). */
@@ -101,20 +112,19 @@ function officeSvg(office) {
   // bottenvåningen: tegel till vänster, garage till höger (från garageX)
   const brickY = y + bh * 0.55;
   const brickH = bh * 0.45;
-  const garageX = x + w * 0.69;
+  const windows = officeWindows(); // x och w är OFFICE.x och OFFICE.w
+  const garageX = windows.garageX;
   o += `<rect x="${x}" y="${brickY}" width="${garageX - x}" height="${brickH}" fill="url(#brick)"/><rect x="${x}" y="${brickY}" width="${w}" height="4" fill="#5a3b30"/>`;
 
   // sju fönster; tre av dem är tända med en person i (personkorten pekar dit)
   const faces = ['#e8c9a8', '#d9b38c', '#efd2b4'];
   const hair = ['#3b2b20', '#6a4a2f', '#2a2a2d'];
-  const LIT_WINDOWS = [1, 3, 5];
-  const winStep = (garageX - x - 170) / 7;
-  const winW = winStep - 14;
+  const winW = windows.width;
   const winH = brickH - 40;
   const winY = brickY + 22;
   for (let i = 0; i < 7; i++) {
-    const wx = x + 150 + i * winStep;
-    const person = LIT_WINDOWS.indexOf(i);
+    const wx = windows.left(i);
+    const person = OFFICE_LIT_WINDOWS.indexOf(i);
     if (person < 0) {
       o += `<rect x="${wx}" y="${winY}" width="${winW}" height="${winH}" fill="#b9c6cc" stroke="#f2f4f2" stroke-width="3"/>`;
     } else {
@@ -127,22 +137,22 @@ function officeSvg(office) {
   // entré, skylt, garageport och takfot
   o += `<rect x="${x + 44}" y="${brickY + 26}" width="58" height="${brickH - 26}" fill="#e3e6e3" stroke="#bfc4c1" stroke-width="2"/><path d="M${x + 73} ${brickY + 26}V${brickY + brickH}" stroke="#9aa09d" stroke-width="2"/>
      <rect x="${x + 50}" y="${brickY + 32}" width="18" height="30" fill="#2a3036"/><rect x="${x + 78}" y="${brickY + 32}" width="18" height="30" fill="#2a3036"/>
-     <rect x="${x + 12}" y="${brickY - 2}" width="128" height="26" fill="#3b4146"/><text x="${x + 64}" y="${brickY + 18}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="19" fill="#FFEA00">LEOB AB</text>
+     <rect x="${x + 12}" y="${brickY - 2}" width="128" height="26" fill="#3b4146"/><text x="${x + 64}" y="${brickY + 18}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="800" font-size="19" fill="${COLOR.accent}">LEOB AB</text>
      <rect x="${garageX}" y="${brickY - 6}" width="${x + w - garageX}" height="${brickH + 6}" fill="#aab2b7"/><path d="M${garageX + (x + w - garageX) * 0.45} ${brickY - 6}V${brickY + brickH}M${garageX + (x + w - garageX) * 0.75} ${brickY - 6}V${brickY + brickH}" stroke="#8d969b" stroke-width="3"/>
-     <rect x="${garageX + 8}" y="${brickY + 20}" width="40" height="${brickH - 20}" fill="#9aa3a8" stroke="#2a2f33" stroke-width="3"/><rect x="${garageX + 18}" y="${brickY + 34}" width="18" height="12" fill="#FFEA00"/>
+     <rect x="${garageX + 8}" y="${brickY + 20}" width="40" height="${brickH - 20}" fill="#9aa3a8" stroke="#2a2f33" stroke-width="3"/><rect x="${garageX + 18}" y="${brickY + 34}" width="18" height="12" fill="${COLOR.accent}"/>
      <rect x="${x}" y="${yardY - 4}" width="${w}" height="6" fill="#2f3332"/>`;
 
   // inzoomat läge: allt utom de tända fönstren dämpas (mask), och linjer går från fönstren ned till personkorten
   let holes = '';
   let lines = '';
-  LIT_WINDOWS.forEach((i, k) => {
-    const wx = x + 150 + i * winStep;
-    const windowCenter = wx + winW / 2;
-    const cardCenter = 4254 + 180 * k;
+  OFFICE_LIT_WINDOWS.forEach((i, k) => {
+    const wx = windows.left(i);
+    const windowCenter = windows.center(i);
+    const cardCenter = 4254 + 180 * k; // ungefärligt utgångsläge; dras om vid inzoomning (office.js)
     holes += `<rect x="${wx - 3}" y="${winY - 3}" width="${winW + 6}" height="${winH + 6}" fill="#000"/>`;
     lines += `M${windowCenter} ${winY + winH + 4}V${y + 382}H${cardCenter}V${y + 396} `;
   });
-  o += `<mask id="ofm"><rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="#fff"/>${holes}</mask><rect class="ofdim" x="${x}" y="${y}" width="${w}" height="${bh}" fill="#010E0E" mask="url(#ofm)"/><path class="ofline" d="${lines}"/>`;
+  o += `<mask id="ofm"><rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="#fff"/>${holes}</mask><rect class="ofdim" x="${x}" y="${y}" width="${w}" height="${bh}" fill="${COLOR.bg}" mask="url(#ofm)"/><path class="ofline" d="${lines}"/>`;
 
   // parkeringsrutor på gården
   for (let i = 0; i < 7; i++) {
@@ -204,7 +214,7 @@ function bridgeSvg() {
   const dl = Math.hypot(dtx, dty);
   const ux = dtx / dl;
   const uy = dty / dl;
-  const deg = (Math.atan2(uy, ux) * 180) / Math.PI;
+  const deg = toDeg(Math.atan2(uy, ux));
 
   // pelare bredvid den undre vägen, under brobanan
   let piers = '';
@@ -235,11 +245,11 @@ function bridgeSvg() {
     bridge += `<g>${pieces((d, t) => (t < 0.02 ? '' : `<path d="${d}" stroke="${k > 3 ? '#4e565b' : '#6a7378'}" stroke-width="${f2(deckW + 50 * t)}" transform="translate(${f2(k * 2 * t)},${f2(k * 3 * t)})"/>`))}</g>`;
   }
   bridge += `<g>${pieces((d, t) => `<path d="${d}" stroke="#5a2a20" stroke-width="${f2(deckW + 54 * t)}"/>`)}</g>
-    <path d="${deckD}" fill="none" stroke="#3a3f44" stroke-width="${ROAD_W + 8}"/>`;
-  // vägens lager ovanpå brobanan (utan räcken och vägren)
-  for (const [color, width, dash] of ROAD_LAYERS) {
-    if (color === '#a7b0b5' || color === '#27302b' || dash === '4 38') continue;
-    bridge += strokePath(deckD, color, width, dash, false);
+    ${strokePath(deckD, COLOR.asphalt, ROAD_W + 8, '', false)}`;
+  // vägens lager ovanpå brobanan (utan räcken, vägren och räckesstolpar)
+  for (const layer of ROAD_LAYERS) {
+    if (layer.rail || layer.shoulder || layer.posts) continue;
+    bridge += strokePath(deckD, layer.color, layer.width, layer.dash, false);
   }
 
   // stålfackverk på sidorna + kryssförband ovanför
@@ -309,6 +319,15 @@ function lampsSvg(blocks, roadPts) {
   const lamps = [];
   const blocked = (x, y) =>
     blocks.some((b) => x > b.x - 30 && x < b.x + b.w + 30 && y > b.y - 30 && y < b.y + b.h + 30);
+  // finns en vägpunkt närmare än r från (x, y)? `counts` kan utesluta punkter
+  const nearRoad = (x, y, r, counts = () => true) => {
+    for (let i = 0; i < roadPts.length; i += 2) {
+      const dx = roadPts[i] - x;
+      const dy = roadPts[i + 1] - y;
+      if (dx * dx + dy * dy < r * r && counts(roadPts[i], roadPts[i + 1])) return true;
+    }
+    return false;
+  };
 
   // längs vägarna: växlande sida, pseudoslumpat avstånd (fast frö per väg)
   for (const key of ['ring', 'B', 'Kv', 'F', 'T']) {
@@ -316,31 +335,18 @@ function lampsSvg(blocks, roadPts) {
     const offset = ROAD_TYPE[key] === 'motorway' ? 112 : 78;
     const spacing = ROAD_TYPE[key] === 'motorway' ? 900 : 620;
     let side = 1;
-    let seed = key.length * 7 + 3;
-    const random = () => {
-      seed = (seed * 9301 + 49297) % 233280;
-      return seed / 233280;
-    };
+    const random = lcg(key.length * 7 + 3);
     for (
       let s = spacing * (0.3 + random() * 0.5);
       s < t.length - spacing * 0.3;
       s += spacing * (0.65 + random() * 0.7), side = random() < 0.6 ? -side : side
     ) {
       const p = posAt(t, s);
-      const a = (p.ang * Math.PI) / 180;
+      const a = toRad(p.ang);
       const x = p.x - Math.sin(a) * offset * side;
       const y = p.y + Math.cos(a) * offset * side;
-      if (blocked(x, y)) continue;
-      let ok = true;
-      for (let i = 0; i < roadPts.length; i += 2) {
-        const dx = roadPts[i] - x;
-        const dy = roadPts[i + 1] - y;
-        if (dx * dx + dy * dy < (offset - 14) * (offset - 14)) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok) lamps.push({ x, y, ax: p.x, ay: p.y });
+      if (blocked(x, y) || nearRoad(x, y, offset - 14)) continue;
+      lamps.push({ x, y, ax: p.x, ay: p.y });
     }
   }
 
@@ -353,22 +359,12 @@ function lampsSvg(blocks, roadPts) {
         )
       )
         continue;
-      const x = c.x + Math.cos((ang * Math.PI) / 180) * 258;
-      const y = c.y + Math.sin((ang * Math.PI) / 180) * 258;
-      if (blocked(x, y)) continue;
-      let ok = true;
-      for (let i = 0; i < roadPts.length; i += 2) {
-        const dx = roadPts[i] - x;
-        const dy = roadPts[i + 1] - y;
-        if (
-          dx * dx + dy * dy < 70 * 70 &&
-          Math.hypot(roadPts[i] - c.x, roadPts[i + 1] - c.y) > RING_R + 8
-        ) {
-          ok = false;
-          break;
-        }
-      }
-      if (ok) lamps.push({ x, y, ax: c.x, ay: c.y });
+      const x = c.x + Math.cos(toRad(ang)) * 258;
+      const y = c.y + Math.sin(toRad(ang)) * 258;
+      // vägpunkter på själva rondellringen räknas inte
+      const offRing = (px, py) => Math.hypot(px - c.x, py - c.y) > RING_R + 8;
+      if (blocked(x, y) || nearRoad(x, y, 70, offRing)) continue;
+      lamps.push({ x, y, ax: c.x, ay: c.y });
     }
   }
 
@@ -379,7 +375,7 @@ function lampsSvg(blocks, roadPts) {
     const d = Math.hypot(dx, dy) || 1;
     l.hx = l.x + (dx / d) * 26;
     l.hy = l.y + (dy / d) * 26;
-    l.rot = (Math.atan2(dy, dx) * 180) / Math.PI;
+    l.rot = toDeg(Math.atan2(dy, dx));
   });
   const cone = (l, fill) =>
     `<g transform="translate(${f2(l.hx)},${f2(l.hy)}) rotate(${f2(l.rot)}) scale(1.4)"><path d="M0,0L250,-125Q285,0 250,125Z" fill="${fill}" filter="url(#coneBlur)" /></g>`;
@@ -388,7 +384,7 @@ function lampsSvg(blocks, roadPts) {
     <linearGradient id="coneHole" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="280" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#000" stop-opacity=".85"/><stop offset=".7" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
     <linearGradient id="coneGlow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="280" y2="0"><stop offset="0" stop-color="#ffeab8" stop-opacity=".2"/><stop offset=".35" stop-color="#ffeab8" stop-opacity=".13"/><stop offset=".7" stop-color="#ffeab8" stop-opacity=".04"/><stop offset="1" stop-color="#ffeab8" stop-opacity="0"/></linearGradient>
     <mask id="nightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${WORLD_W}" height="${WORLD_H}"><rect width="${WORLD_W}" height="${WORLD_H}" fill="#fff"/>${lamps.map((l) => cone(l, 'url(#coneHole)')).join('')}</mask></defs>
-    <rect width="${WORLD_W}" height="${WORLD_H}" fill="#010E0E" opacity=".38" mask="url(#nightMask)" pointer-events="none"/>
+    <rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}" opacity=".38" mask="url(#nightMask)" pointer-events="none"/>
     ${lamps.map((l) => cone(l, 'url(#coneGlow)')).join('')}
     ${lamps.map((l) => `<path d="M${f2(l.x)},${f2(l.y)}L${f2(l.hx)},${f2(l.hy)}" stroke="#2b3236" stroke-width="5" stroke-linecap="round"/><circle cx="${f2(l.x)}" cy="${f2(l.y)}" r="7" fill="#3b444a"/><circle cx="${f2(l.hx)}" cy="${f2(l.hy)}" r="5.5" fill="#d9d2b8"/>`).join('')}`;
 }

@@ -2,23 +2,24 @@
  * Olycksscenen vid Tjänster-vägen: ett trasigt räcke som vägarbetaren lagar.
  * Själva grafiken finns i index.html (#rscene); här styrs animationen med klasser.
  */
-import { IS_MOBILE, REDUCE_MOTION, VEHICLE_SCALE, Y } from './config.js';
-import { $, $$, byId } from './util.js';
+import { IS_MOBILE, REDUCE_MOTION, VEHICLE_SCALE, Y, isCompact, isMobile } from './config.js';
+import { $, $$, byId, toDeg } from './util.js';
 import { VEHICLES } from './vehicles.js';
 
 /** Scenens mittpunkt i världen. */
 export const SCENE = {
-  x: innerWidth < 700 ? 3780 : innerWidth < 900 ? 3920 : 4120,
+  x: isMobile() ? 3780 : isCompact() ? 3920 : 4120,
   y: Y(4000),
 };
 
 /* Var vägarbetaren går efter lagningen (scenkoordinater) */
-const WORKER_HOME_X = innerWidth < 900 ? 330 : 700;
-const WORKER_HOME_Y = innerWidth < 900 ? 62 : -40;
+const WORKER_HOME_X = isCompact() ? 330 : 700;
+const WORKER_HOME_Y = isCompact() ? 62 : -40;
 
 const scene = byId('rscene');
 const worker = byId('wk');
 const bubble = byId('bubble');
+const carSay = byId('carSay');
 let timers = [];
 let played = false;
 
@@ -41,11 +42,10 @@ export function initScene() {
   cones += cone(108, 138) + cone(86, 126);
   $('#cones').innerHTML = cones;
 
+  // storleken (600 × 300) och arbetarens klickbarhet står i CSS
   Object.assign(scene.style, {
     left: SCENE.x - 300 + 'px',
     top: SCENE.y - 150 + 'px',
-    width: '600px',
-    height: '300px',
   });
   if (IS_MOBILE) {
     // mobil: scenen skalas som vägen
@@ -57,11 +57,9 @@ export function initScene() {
 
   byId('bubPos').setAttribute(
     'transform',
-    innerWidth < 900 ? 'translate(-114,-150) scale(1.4)' : 'translate(-100,-161) scale(1.5)',
+    isCompact() ? 'translate(-114,-150) scale(1.4)' : 'translate(-100,-161) scale(1.5)',
   );
 
-  worker.style.pointerEvents = 'auto';
-  worker.style.cursor = 'pointer';
   worker.addEventListener('click', () => {
     if (scene.classList.contains('open')) scenePlay();
   });
@@ -124,7 +122,7 @@ export function scenePlay() {
     b.hidden = true;
   });
   scene.classList.remove('fix1', 'fix2', 'fix3', 'walk', 'hammer', 'shine', 'done', 'open');
-  $('#carSay').classList.remove('on');
+  carSay.classList.remove('on');
   say('');
   moveWorker(445, 126, 0);
   turn(0, true);
@@ -138,7 +136,6 @@ export function scenePlay() {
 
   // först utbrister bilen "Oj då!", sedan (efter CAR_SAY_MS) börjar arbetaren
   const CAR_SAY_MS = 2200;
-  const carSay = $('#carSay');
   const atAbs = (ms, fn) => timers.push(setTimeout(fn, ms));
   atAbs(200, () => carSay.classList.add('on'));
   atAbs(CAR_SAY_MS, () => carSay.classList.remove('on'));
@@ -164,7 +161,7 @@ export function scenePlay() {
   });
   at(8300, () => {
     say('');
-    turn((Math.atan2(WORKER_HOME_Y - 124, WORKER_HOME_X - 343) * 180) / Math.PI - 180);
+    turn(toDeg(Math.atan2(WORKER_HOME_Y - 124, WORKER_HOME_X - 343)) - 180);
   });
   at(8800, () => {
     scene.classList.add('walk');

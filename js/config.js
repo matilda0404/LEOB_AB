@@ -5,8 +5,18 @@
  * stället innerWidth direkt när den körs.
  */
 
+/*
+ * Brytpunkter för aktuell fönsterbredd (läses vid varje anrop).
+ * Mobil < 700, platta 700–899, laptop 900–1199, desktop >= 1200 – samma som i CSS.
+ */
+export const isMobile = () => innerWidth < 700;
+/** Mobil eller platta (< 900 px). */
+export const isCompact = () => innerWidth < 900;
+export const isLaptop = () => innerWidth >= 900 && innerWidth < 1200;
+export const isDesktop = () => innerWidth >= 1200;
+
 /** Mobil (<700 px) vid sidladdning. */
-export const IS_MOBILE = innerWidth < 700;
+export const IS_MOBILE = isMobile();
 
 /** Användaren vill ha minimal rörelse: animationer hoppas över. */
 export const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,16 +29,41 @@ export const MOBILE_HOME_X = 2520;
 export const MOBILE_AKUT_X = 3940; // kamerans x vid olyckan så att bilen syns
 export const MOBILE_TJANSTER_X = 3940;
 
+/** Kamerans x på Hem-sidan; kort och skyltar där linjeras mot den. */
+export const homeCamX = () =>
+  isMobile() ? MOBILE_HOME_X : isCompact() ? 2400 : isLaptop() ? 2500 : 2400;
+
+/*
+ * Kontoret i slutet av Kontakt-vägen: vänsterkant, bredd, x där vägen slutar
+ * framför byggnaden och gårdens nederkant.
+ */
+export const OFFICE = { x: 4110, w: 740, roadX: 4440, yardBottom: 1630 };
+
+/** Kontorets bottenvåning: sju fönster (tre tända) till vänster om garaget. */
+export const OFFICE_LIT_WINDOWS = [1, 3, 5];
+export function officeWindows() {
+  const garageX = OFFICE.x + OFFICE.w * 0.69;
+  const step = (garageX - OFFICE.x - 170) / 7;
+  const width = step - 14;
+  return {
+    garageX,
+    step,
+    width,
+    left: (i) => OFFICE.x + 150 + i * step,
+    center: (i) => OFFICE.x + 150 + i * step + width / 2,
+  };
+}
+
 /*
  * Mobil: världen sträcks ut i höjdled för att rymma de smala korten.
  * Allt nedanför CUT_Y flyttas ned STRETCH_Y (vägen efter Om-svängen förlängs),
  * och allt nedanför FORDON_CUT_Y flyttas ned ytterligare FORDON_STRETCH_Y
  * (Fordon-vägen förlängs efter första svängen).
  */
-export const CUT_Y = 3500;
+const CUT_Y = 3500;
 export const STRETCH_Y = IS_MOBILE ? 900 : 0;
 export const FORDON_CUT_Y = 4450;
-export const FORDON_STRETCH_Y = IS_MOBILE ? 700 : 0;
+const FORDON_STRETCH_Y = IS_MOBILE ? 700 : 0;
 
 /** Översätter en y-koordinat från desktop-världen till aktuell (ev. utsträckt) värld. */
 export const Y = (y) => y + (y > CUT_Y ? STRETCH_Y : 0) + (y > FORDON_CUT_Y ? FORDON_STRETCH_Y : 0);
@@ -49,8 +84,8 @@ export const VEHICLE_SCALE = ROAD_W / 92;
 export function baseZoom() {
   const vw = innerWidth;
   const vh = innerHeight;
-  if (vw < 900) return Math.max(0.4, Math.min(0.8, vw / 867, (vh - HEADER_H) / 1150));
-  if (vw < 1200) return 0.7;
+  if (isCompact()) return Math.max(0.4, Math.min(0.8, vw / 867, (vh - HEADER_H) / 1150));
+  if (!isDesktop()) return 0.7;
   return Math.max(0.7, Math.min(1.4, vw / 1810, (vh - HEADER_H) / 760));
 }
 

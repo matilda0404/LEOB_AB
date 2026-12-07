@@ -21,6 +21,7 @@ export const state = {
   zoom: null, // nuvarande zoom (glider mot målzoomen)
   cam: { x: 2240, y: 1460 },
   hLock: false, // låst vågrät kamera under pågående körning
+  signFocus: null, // skylten (nyckel i CHOICES) som har tangentbordsfokus – kameran visar den
   nextLock: false, // nästa körning ska ha låst kamera
 
   /* Fordon och parkering */
@@ -35,10 +36,8 @@ export const state = {
   officeBusy: false, // inzoomning pågår – scroll ignoreras
   officeReturn: false, // på väg tillbaka till vägen efter "Tillbaka"
   officeAuto: false, // kör automatiskt fram till kontoret
-  officeCam: false,
   officeToken: 0, // räknare som avbryter gamla väntelopar
   officeY: null, // kontorsbyggnadens y (sätts av layoutPeople på desktop)
-  officeCardKey: null, // senaste kortbredd då personkortens höjd utjämnades
 
   worldDrawn: false, // världen har ritats första gången
 };

@@ -3,7 +3,66 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LEOB AB – Linräckesspecialisten</title>
+    <title>LEOB AB – Linräckesspecialisten i Gamleby, Västervik</title>
+    <meta
+      name="description"
+      content="LEOB AB i Gamleby utanför Västervik bygger, monterar och reparerar vägräcken och linräcken sedan 1999 – i hela Sverige och utomlands, med egen TMA-bil för en säker arbetsplats."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#010E0E" />
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+
+    <!-- Open Graph (delning i sociala medier).
+         När domänen finns: lägg till <link rel="canonical">, og:url och og:image
+         (absoluta URL:er, bild minst 1200 × 630 px) samt url, logo och image i JSON-LD nedan. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:site_name" content="LEOB AB" />
+    <meta property="og:title" content="LEOB AB – Linräckesspecialisten i Gamleby, Västervik" />
+    <meta
+      property="og:description"
+      content="Vi bygger, monterar och reparerar vägräcken och linräcken sedan 1999 – i hela Sverige och utomlands."
+    />
+
+    <!-- Strukturerad data om företaget -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "LEOB AB",
+        "alternateName": "Linräckesspecialisten",
+        "description": "Bygger, monterar och reparerar vägräcken och linräcken sedan 1999 – i hela Sverige och utomlands.",
+        "foundingDate": "1999",
+        "telephone": "+46702308344",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Gamleby",
+          "addressCountry": "SE"
+        },
+        "areaServed": "SE",
+        "employee": [
+          {
+            "@type": "Person",
+            "name": "Niclas Sjöblom",
+            "jobTitle": "VD",
+            "telephone": "+46702308344"
+          },
+          {
+            "@type": "Person",
+            "name": "Björn Sjöblom",
+            "jobTitle": "Ekonomiansvarig",
+            "telephone": "+46705086477"
+          },
+          {
+            "@type": "Person",
+            "name": "Anders Nord",
+            "jobTitle": "Prylbilsförare",
+            "telephone": "+46702108004"
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,15 +77,15 @@
   </head>
   <body>
     <header class="top">
-      <a class="brand" data-go="hem" role="link" tabindex="0" aria-label="LEOB AB – Hem"
-        ><img src="img/logo.svg" alt="LEOB AB" width="376" height="71"
+      <a class="brand" href="#hem" data-go="hem" aria-label="LEOB AB – Hem"
+        ><img src="img/logo.svg" alt="" width="376" height="71"
       /></a>
-      <nav>
+      <nav aria-label="Huvudmeny">
         <div class="links" id="navLinks">
-          <a data-go="hem" data-sec="hem om utland">Hem</a>
-          <a data-go="akut" data-sec="akut tjanster">Tjänster</a>
-          <a data-go="fordon" data-sec="fordon parkering">Fordon</a>
-          <a data-act="kontakt" data-sec="kontakt" role="link" tabindex="0">Kontakt</a>
+          <a href="#hem" data-go="hem" data-sec="hem om utland">Hem</a>
+          <a href="#tjanster" data-go="akut" data-sec="akut tjanster">Tjänster</a>
+          <a href="#fordon" data-go="fordon" data-sec="fordon parkering">Fordon</a>
+          <a href="#kontakt" data-act="kontakt" data-sec="kontakt">Kontakt</a>
         </div>
         <button
           class="burger"
@@ -40,9 +99,15 @@
       </nav>
     </header>
 
-    <div id="view">
+    <main id="view">
       <div id="world">
-        <svg id="roadSvg" width="5600" height="6700" viewBox="0 0 5600 6700"></svg>
+        <svg
+          id="roadSvg"
+          aria-hidden="true"
+          width="5600"
+          height="6700"
+          viewBox="0 0 5600 6700"
+        ></svg>
 
         <svg id="rscene" viewBox="0 0 600 300" aria-hidden="true">
           <defs>
@@ -161,7 +226,7 @@
               </g>
             </g>
             <g id="bubPos" transform="translate(-122,-161) scale(1.5)">
-              <g class="bub" id="bubble" style="filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45))">
+              <g class="bub" id="bubble">
                 <g id="bubIn">
                   <path
                     id="bubP"
@@ -172,7 +237,7 @@
                   />
                   <text class="bt" x="104" y="28" text-anchor="middle" id="bt1"></text>
                   <text class="bt" x="104" y="51" text-anchor="middle" id="bt2"></text>
-                  <g id="bubBtn" style="display: none; cursor: pointer">
+                  <g id="bubBtn" style="display: none">
                     <rect x="26" y="66" width="156" height="30" rx="15" fill="#15191c" />
                     <text
                       x="104"
@@ -193,8 +258,8 @@
         </svg>
 
         <!-- Hem -->
-        <section class="wcard" id="c-hem" data-stop="hem">
-          <h1 class="sr">LEOB AB – Linräckesspecialisten</h1>
+        <section class="wcard" id="c-hem" data-stop="hem" aria-labelledby="t-hem">
+          <h1 class="sr" id="t-hem">LEOB AB – Linräckesspecialisten</h1>
           <div class="lb">
             <img class="logo" src="img/logo.svg" alt="" width="434" height="173" /><svg
               class="tagl"
@@ -239,20 +304,23 @@
         </section>
 
         <!-- 1 Om -->
-        <section class="wcard" id="c-om" data-stop="om">
+        <section class="wcard" id="c-om" data-stop="om" aria-labelledby="t-om">
           <span class="eyebrow">Om LEOB</span>
           <div class="split">
             <div>
-              <h2>Arbetar med vägräcken sedan 1999</h2>
+              <h2 id="t-om">Arbetar med vägräcken sedan 1999</h2>
               <p>
                 Ett företag med lång erfarenhet som bygger, monterar och reparerar vägräcken. Vi gör
-                uppdrag för andra företag med ett tydligt mål i sikte, att skapa en tryggare färd
+                uppdrag för andra företag med ett tydligt mål i sikte: att skapa en tryggare färd
                 för varje resenär.
               </p>
               <div class="partners">
-                <div class="plogos">
-                  <span>Skanska</span><span>NCC</span><span>Peab</span><span>Svevia</span>
-                </div>
+                <ul class="plogos" aria-label="Samarbetspartner">
+                  <li>Skanska</li>
+                  <li>NCC</li>
+                  <li>Peab</li>
+                  <li>Svevia</li>
+                </ul>
               </div>
             </div>
             <div class="photo">
@@ -267,9 +335,12 @@
         </section>
 
         <!-- 2 Sverige & utlandet -->
-        <section class="wcard" id="c-utland" data-stop="utland">
+        <section class="wcard" id="c-utland" data-stop="utland" aria-labelledby="t-utland">
           <span class="eyebrow">Från norr till söder</span>
-          <h2>Oavsett vart vägen går,<br />säkrar vi dina spår</h2>
+          <h2 id="t-utland">
+            Oavsett vart vägen går,<br />
+            säkrar vi dina spår
+          </h2>
           <div class="split">
             <div class="photo">
               <img
@@ -280,19 +351,19 @@
               />
             </div>
             <p>
-              Vi utgår från vårt kontor i Gamleby strax utanför Västervik men utför uppdrag både
+              Vi utgår från vårt kontor i Gamleby strax utanför Västervik, men utför uppdrag både
               inrikes och utrikes.
             </p>
           </div>
         </section>
 
         <!-- 3 Akut -->
-        <section class="wcard" id="c-akut" data-stop="akut">
+        <section class="wcard" id="c-akut" data-stop="akut" aria-labelledby="t-akut">
           <span class="eyebrow">Olycka</span>
-          <h2>Oj nej, har ett räcke gått sönder?</h2>
+          <h2 id="t-akut">Oj nej, har ett räcke gått sönder?</h2>
           <p>
             Har en olycka skett och ett räcke gått sönder? Då finns vi där, säkrar vägen och
-            reparerar skadan så du kan färdas med trygghet igen.
+            reparerar skadan så att du kan färdas med trygghet igen.
           </p>
           <div class="row">
             <button class="btn" data-act="kontakt">Begär offert</button>
@@ -300,9 +371,9 @@
         </section>
 
         <!-- 4 Tjänster -->
-        <section class="wcard" id="c-tjanster" data-stop="tjanster">
+        <section class="wcard" id="c-tjanster" data-stop="tjanster" aria-labelledby="t-tjanster">
           <span class="eyebrow">Tjänster</span>
-          <h2>Det här gör vi</h2>
+          <h2 id="t-tjanster">Det här gör vi</h2>
           <div class="cards">
             <article class="card">
               <div class="photo">
@@ -348,7 +419,12 @@
             </article>
             <article class="card">
               <div class="photo">
-                <img src="img/tma-bil2.jpg" alt="LEOB:s lastbil" width="1400" height="1050" />
+                <img
+                  src="img/tma-bil2.jpg"
+                  alt="LEOB:s TMA-bil med kran"
+                  width="1400"
+                  height="1050"
+                />
               </div>
               <div class="t">
                 <h3>Säker arbetsplats</h3>
@@ -359,19 +435,19 @@
         </section>
 
         <!-- 5 Fordon -->
-        <section class="wcard" id="c-fordon" data-stop="fordon">
+        <section class="wcard" id="c-fordon" data-stop="fordon" aria-labelledby="t-fordon">
           <span class="eyebrow">Fordon &amp; utrustning</span>
-          <h2>Rätt maskin för varje räcke</h2>
+          <h2 id="t-fordon">Rätt maskin för varje räcke</h2>
           <p>
-            Med rätt utrustning monterar vi enkelt. Till vårt förfogande har vi 2x montagebilar, 1x
-            prylbil, 1x TMA-bil, 1x lastbilssläp och 1x lastmaskin.
+            Med rätt utrustning monterar vi enkelt. Till vårt förfogande har vi två montagebilar, en
+            prylbil, en TMA-bil, ett lastbilssläp och en lastmaskin.
           </p>
           <p>Fortsätt längs vägen för att se våra bilar.</p>
           <div class="gallery">
             <figure>
               <img
+                class="pic-montagebil"
                 src="img/montagebil.jpg"
-                style="object-position: 50% 48%"
                 alt="Vit montagebil med släpvagn"
                 width="1050"
                 height="1400"
@@ -380,8 +456,8 @@
             </figure>
             <figure>
               <img
+                class="pic-prylbil"
                 src="img/prylbil1.jpg"
-                style="object-position: 50% 40%"
                 alt="Lastbil med stolpslagningsaggregat i arbete"
                 width="1050"
                 height="1400"
@@ -390,8 +466,8 @@
             </figure>
             <figure>
               <img
+                class="pic-tma"
                 src="img/tma-bil2.jpg"
-                style="object-position: 50% 50%"
                 alt="LEOB:s TMA-bil med kran"
                 width="1400"
                 height="1050"
@@ -402,91 +478,104 @@
         </section>
 
         <!-- Parkering -->
-        <div class="wcard" id="c-lot" data-stop="parkering">
+        <section class="wcard" id="c-lot" data-stop="parkering" aria-labelledby="t-lot">
           <div>
-            <strong>Parkering</strong
-            ><span class="lothint">Klicka på ett fordon för att köra det</span>
+            <h2 id="t-lot">Parkering</h2>
+            <span class="lothint">Klicka på ett fordon för att köra det</span>
           </div>
           <div class="row">
             <button class="btn small" data-act="unhitch" hidden>Koppla av släpet</button>
           </div>
-        </div>
+        </section>
         <div id="parking"></div>
 
         <!-- Kontakt -->
-        <section class="wcard" id="c-kontakt" data-stop="kontakt">
-          <div class="kwrap">
-            <div>
-              <span class="eyebrow">Kontakt</span>
-              <h2>Kontakta oss</h2>
-              <div class="kintro">
-                <p>
-                  Tveka inte att höra av er om ni har frågor eller vill diskutera ert projekt, vi
-                  hjälper er gärna hela vägen från planering till färdigt arbete.
-                </p>
-                <p>
-                  Kontakta oss gärna vid intresse av våra tjänster. För att kunna ta fram en korrekt
-                  och konkurrenskraftig offert ber vi vid förfrågan om en mängdförteckning över
-                  arbetet. Denna ska innehålla information om både omfattning samt vilken typ av
-                  räcke som projektet kräver. När underlaget är mottaget återkommer vi med en offert
-                  för arbetet.
-                </p>
-              </div>
-              <div class="row" style="margin-top: 24px">
-                <button class="pillbtn" data-act="visit">
-                  Hitta kontaktuppgifter<svg
-                    class="arr"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    style="transform: rotate(-90deg)"
-                  >
-                    <path
-                      d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2.6"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    />
-                  </svg>
-                </button>
-              </div>
+        <section class="wcard" id="c-kontakt" data-stop="kontakt" aria-labelledby="t-kontakt">
+          <div>
+            <span class="eyebrow">Kontakt</span>
+            <h2 id="t-kontakt">Kontakta oss</h2>
+            <div class="kintro">
+              <p>
+                Tveka inte att höra av er om ni har frågor eller vill diskutera ert projekt – vi
+                hjälper er gärna hela vägen från planering till färdigt arbete.
+              </p>
+              <p>
+                Kontakta oss gärna vid intresse av våra tjänster. För att kunna ta fram en korrekt
+                och konkurrenskraftig offert ber vi vid förfrågan om en mängdförteckning över
+                arbetet. Den ska innehålla information om både omfattning och vilken typ av räcke
+                som projektet kräver. När underlaget är mottaget återkommer vi med en offert för
+                arbetet.
+              </p>
             </div>
-            <form class="kform" novalidate hidden>
-              <label>Namn<input name="namn" autocomplete="name" /></label>
-              <label>Företag (valfritt)<input name="foretag" autocomplete="organization" /></label>
-              <label>Telefon<input name="telefon" type="tel" autocomplete="tel" /></label>
-              <label>E-post<input name="epost" type="email" autocomplete="email" /></label>
-              <label
-                >Ärende<select name="arende">
-                  <option>Reparation av räcke</option>
-                  <option>Nytt vägräcke</option>
-                  <option>Linräcke</option>
-                  <option>TMA / trafiksäkerhet</option>
-                  <option>Uppdrag utomlands</option>
-                  <option>Annat</option>
-                </select></label
-              >
-              <label>Plats (väg/ort)<input name="plats" /></label>
-              <label class="full">Meddelande<textarea name="meddelande"></textarea></label>
-              <div class="full row">
-                <button class="btn" type="submit">Skicka förfrågan</button>
-              </div>
-              <p class="formMsg" hidden></p>
-            </form>
+            <div class="row row--spaced">
+              <button class="pillbtn" data-act="visit">
+                Hitta kontaktuppgifter<svg
+                  class="arr arr--right"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
+          <form class="kform" novalidate hidden>
+            <label>Namn<input name="namn" autocomplete="name" /></label>
+            <label>Företag (valfritt)<input name="foretag" autocomplete="organization" /></label>
+            <label>Telefon<input name="telefon" type="tel" autocomplete="tel" /></label>
+            <label>E-post<input name="epost" type="email" autocomplete="email" /></label>
+            <label
+              >Ärende<select name="arende">
+                <option>Reparation av räcke</option>
+                <option>Nytt vägräcke</option>
+                <option>Linräcke</option>
+                <option>TMA / trafiksäkerhet</option>
+                <option>Uppdrag utomlands</option>
+                <option>Annat</option>
+              </select></label
+            >
+            <label>Plats (väg/ort)<input name="plats" /></label>
+            <label class="full">Meddelande<textarea name="meddelande"></textarea></label>
+            <div class="full row">
+              <button class="btn" type="submit">Skicka förfrågan</button>
+            </div>
+            <p class="formMsg" role="status" hidden></p>
+          </form>
+
+          <!-- Kontaktpersonerna för skärmläsare (personkorten nedan är visuella och dolda för dem) -->
+          <ul class="sr" aria-label="Kontaktpersoner">
+            <li>
+              Niclas Sjöblom, VD / prylbilsförare / montör:
+              <a href="tel:+46702308344" tabindex="-1">070-230 83 44</a>
+            </li>
+            <li>
+              Björn Sjöblom, ekonomiansvarig / arbetskoordinator / montör:
+              <a href="tel:+46705086477" tabindex="-1">070-508 64 77</a>
+            </li>
+            <li>
+              Anders Nord, prylbilsförare / montör:
+              <a href="tel:+46702108004" tabindex="-1">070-210 80 04</a>
+            </li>
+          </ul>
         </section>
 
         <!-- Kontaktpersoner (ovanför kontoret) -->
-        <div class="wcard pcard" data-lit="kontakt kontor">
+        <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
           <strong>Niclas Sjöblom</strong><span>VD / prylbilsförare / montör</span
           ><a href="tel:+46702308344">070-230 83 44</a>
         </div>
-        <div class="wcard pcard" data-lit="kontakt kontor">
-          <strong>Björn Sjöblom</strong><span>Ekonomiansvarig / Arbetskoordinator / montör</span
+        <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
+          <strong>Björn Sjöblom</strong><span>Ekonomiansvarig / arbetskoordinator / montör</span
           ><a href="tel:+46705086477">070-508 64 77</a>
         </div>
-        <div class="wcard pcard" data-lit="kontakt kontor">
+        <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
           <strong>Anders Nord</strong><span>Prylbilsförare / montör</span
           ><a href="tel:+46702108004">070-210 80 04</a>
         </div>
@@ -494,9 +583,8 @@
         <div id="signs"></div>
         <div class="veh" id="trailer" hidden></div>
         <div class="veh" id="car"></div>
-        <div class="chip" id="hint">Scrolla så kör vi ↓</div>
-        <div class="chip" id="choose" style="opacity: 0">Välj väg</div>
-        <div id="driver">
+        <div class="chip" id="choose" aria-hidden="true">Välj väg</div>
+        <div id="driver" aria-hidden="true">
           <svg viewBox="-18 -18 36 36" width="36" height="36">
             <ellipse cx="2" cy="3" rx="13" ry="9" fill="#000" opacity=".3" />
             <rect class="lg l1" x="-6" y="-3" width="5" height="12" rx="2.5" fill="#2d3741" />
@@ -515,25 +603,27 @@
             <circle cx="1.8" cy="-5.6" r=".8" fill="#2a1d14" />
           </svg>
         </div>
-        <div id="carSay">Oj då! Ett trasigt räcke!</div>
+        <div id="carSay" aria-hidden="true">Oj då! Ett trasigt räcke!</div>
       </div>
-    </div>
+    </main>
 
-    <div id="sheet" aria-live="polite"></div>
-
-    <button id="minimap" aria-label="Visa hela kartan">
+    <button id="minimap" type="button" aria-haspopup="dialog" aria-controls="mapModal">
       <img id="mmImg" alt="" />
-      <div id="mmCar"></div>
-      <span class="tag">Karta ⤢</span>
+      <span id="mmCar"></span>
+      <span class="tag"
+        >Karta<span class="sr"> – visa hela kartan</span> <span aria-hidden="true">⤢</span></span
+      >
     </button>
     <div id="mapModal" hidden>
       <div class="map-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
         <div class="map-head">
           <div>
-            <h3 id="mapTitle">Kartan</h3>
+            <h2 id="mapTitle">Kartan</h2>
             <p>Tryck på en plats för att åka dit.</p>
           </div>
-          <button class="btn ghost small" id="mapClose">Stäng ✕</button>
+          <button class="btn ghost small" id="mapClose" type="button">
+            Stäng <span aria-hidden="true">✕</span>
+          </button>
         </div>
         <div class="map-body">
           <div id="fmWorld">
@@ -547,7 +637,7 @@
       </div>
     </div>
     <button id="ofBack" class="pillbtn" type="button">
-      <svg class="arr" viewBox="0 0 24 24" aria-hidden="true" style="transform: rotate(90deg)">
+      <svg class="arr arr--left" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
           fill="none"
@@ -559,7 +649,9 @@
       >Tillbaka till vägen
     </button>
     <div id="fade"></div>
-    <div id="toast"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <!-- Meddelar skärmläsare vilket stopp bilen kommit fram till (fylls av JS) -->
+    <p id="stopStatus" class="sr" role="status"></p>
 
     <script type="module" src="js/main.js"></script>
   </body>

@@ -2,21 +2,111 @@
  * Inzoomning på kontoret i slutet av Kontakt-vägen: kameran zoomar in på
  * personkorten och bakgrunden dämpas (klasserna ofz/ofz2 på body).
  */
-import { $, byId, contentRight } from './util.js';
+import { HEADER_H, OFFICE, OFFICE_LIT_WINDOWS, isCompact, officeWindows } from './config.js';
+import { $, $$, byId, contentLeft, contentRight } from './util.js';
 import { firstS } from './geometry.js';
 import { routes } from './routes.js';
 import { state, officeY } from './state.js';
 
 const world = byId('world');
 const backButton = byId('ofBack');
+const driver = byId('driver');
+const personCards = $$('.pcard');
+
+/** Kamerans mål vid inzoomning {x, y, zoom}; räknas av layoutOfficeZoom(). */
+let zoomView = null;
+/** Kortbredden (avrundad) då personkortens höjd senast utjämnades. */
+let cardKey = null;
 
 /** Sträckan där bilen parkerar framför kontoret. */
-export const officeParkS = () => firstS(routes.K, (p) => p.x > 4400 && p.y <= officeY() + 300);
+export const officeParkS = () =>
+  firstS(routes.K, (p) => p.x > OFFICE.roadX - 40 && p.y <= officeY() + 300);
 
 /** "Tillbaka till vägen"-knappen linjerar mot menyns högerkant. */
-export function positionBackButton() {
+function positionBackButton() {
   const right = contentRight();
   if (right != null) backButton.style.right = Math.max(12, innerWidth - right) + 'px';
+}
+
+/** Kopplar "Tillbaka"-knappen, Escape och storleksändring. */
+export function initOffice() {
+  backButton.addEventListener('click', () => closeOffice(true));
+  addEventListener('keydown', (e) => {
+    // har Escape redan stängt helskärmskartan (map.js) stannar kontoret öppet
+    if (e.key === 'Escape' && state.officeOpen && !e.defaultPrevented) closeOffice(true);
+  });
+  addEventListener('resize', positionBackButton);
+}
+
+/** Kamerans mål vid inzoomning: {x, y, zoom}. */
+export const officeView = () => zoomView;
+
+/**
+ * Inzoomat på kontoret: zoomen ska rymma personkorten. På desktop breddas korten
+ * till innehållets bredd och linjerna från fönstren dras om till kortens mitt.
+ * Kortens höjd beror på bredden som beror på zoomen, så beräkningen upprepas
+ * tills kortbredden är stabil. Körs vid öppning och när layouten ändrats.
+ */
+export function layoutOfficeZoom() {
+  const vw = innerWidth;
+  const vh = innerHeight;
+  const oy = officeY();
+  const y0 = oy + 140;
+  for (let round = 0; round < 10; round++) {
+    let y1 = oy + 360;
+    personCards.forEach((card) => {
+      if (card.offsetHeight) y1 = Math.max(y1, card.offsetTop + card.offsetHeight + 10);
+    });
+    const zoom = Math.min(
+      (vw - 40) / (isCompact() ? OFFICE.w : 560),
+      (vh - HEADER_H - 40) / (y1 - y0),
+      3,
+    );
+    zoomView = { x: isCompact() ? OFFICE.x + OFFICE.w / 2 : OFFICE.roadX, y: (y0 + y1) / 2, zoom };
+    if (isCompact() || !widenCards(zoom, oy)) return;
+  }
+}
+
+/**
+ * Desktop: tre personkort i rad över innehållets bredd vid zoomen `zoom`.
+ * @returns {boolean} true om kortbredden ändrades (höjderna utjämnades på nytt)
+ */
+function widenCards(zoom, oy) {
+  const vw = innerWidth;
+  const left = contentLeft() ?? vw * 0.11;
+  const right = contentRight() ?? vw - left;
+  const gap = 14 / zoom;
+  const w = ((right - left) / zoom - 2 * gap) / 3;
+  const x0 = OFFICE.roadX + (left - vw / 2) / zoom;
+  personCards.forEach((card, i) => {
+    card.style.width = w + 'px';
+    card.style.left = x0 + i * (w + gap) + 'px';
+  });
+
+  // linjer från de tända fönstren ned till respektive kort
+  const line = $('.ofline');
+  if (line) {
+    const windows = officeWindows();
+    let d = '';
+    OFFICE_LIT_WINDOWS.forEach((i, k) => {
+      const cardCenter = x0 + k * (w + gap) + w / 2;
+      d += `M${windows.center(i)} ${oy + 236}V${oy + 362}H${cardCenter}V${oy + 396} `;
+    });
+    line.setAttribute('d', d);
+  }
+
+  // utjämna kortens höjd bara när bredden faktiskt ändrats
+  const key = Math.round(w * 10);
+  if (cardKey === key) return false;
+  cardKey = key;
+  personCards.forEach((card) => {
+    card.style.height = '';
+  });
+  const h = Math.max(...personCards.map((card) => card.offsetHeight));
+  personCards.forEach((card) => {
+    card.style.height = h + 'px';
+  });
+  return true;
 }
 
 export function openOffice() {
@@ -24,18 +114,19 @@ export function openOffice() {
   if (state.officeOpen) return;
   state.officeOpen = true;
   state.officeBusy = true;
-  state.officeCam = true;
   state.targetS = officeParkS();
   document.body.classList.add('ofz');
-  world.style.willChange = 'auto'; // skarp text vid inzoomning
-  state.officeCardKey = null;
-  // vänta tills bilen parkerat, visa sedan korten (ofz2)
+  world.classList.add('sharp'); // skarp text vid inzoomning (ingen will-change)
+  cardKey = null;
+  layoutOfficeZoom();
+  // vänta tills bilen parkerat, visa sedan korten (ofz2) och flytta fokus till "Tillbaka"
   const token = ++state.officeToken;
   (function check() {
     if (token !== state.officeToken || !state.officeOpen) return;
     if (officeParkS() - state.s < 3) {
       state.officeBusy = false;
       document.body.classList.add('ofz2');
+      backButton.focus({ preventScroll: true });
     } else {
       setTimeout(check, 120);
     }
@@ -47,12 +138,16 @@ export function closeOffice(back) {
   if (!state.officeOpen) return;
   state.officeOpen = false;
   state.officeBusy = false;
-  state.officeCam = false;
   state.officeToken++;
-  $('#driver').classList.remove('on', 'step');
+  driver.classList.remove('on', 'step');
   document.body.classList.remove('ofz', 'ofz2');
   setTimeout(() => {
-    if (!state.officeOpen) world.style.willChange = 'transform';
+    if (!state.officeOpen) world.classList.remove('sharp');
   }, 1800);
-  if (back === true) state.officeReturn = true;
+  if (back === true) {
+    state.officeReturn = true;
+    // fokus tillbaka till knappen som öppnade kontoret (knappen "Tillbaka" döljs)
+    if (document.activeElement === backButton)
+      $('[data-act="visit"]')?.focus({ preventScroll: true });
+  }
 }

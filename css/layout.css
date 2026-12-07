@@ -18,11 +18,12 @@ header.top {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Logotypen fungerar som hemknapp */
+/* Logotypen fungerar som hemknapp; vertikal padding ger en klickyta på minst 44 px */
 header.top .brand {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  padding: 12px 0;
   transition:
     transform 0.2s,
     filter 0.2s;
@@ -46,7 +47,7 @@ header.top .brand:active {
 
 header.top .brand:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 6px;
+  outline-offset: 2px;
   border-radius: 4px;
 }
 
@@ -133,9 +134,4 @@ header.top .burger {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
-}
-
-/* Mobilpanelen fylls av JS men är avstängd i nuvarande design */
-#sheet {
-  display: none;
 }

@@ -2,8 +2,11 @@
  * Hamburgarmenyn (mobil < 700 px): öppna/stäng, stäng vid länkklick,
  * klick utanför, Escape och när fönstret blir bredare.
  */
+import { isMobile } from './config.js';
+import { $, $$ } from './util.js';
+
 export function initMenu() {
-  const nav = document.querySelector('header.top nav');
+  const nav = $('header.top nav');
   const burger = nav && nav.querySelector('.burger');
   if (!burger) return;
 
@@ -16,9 +19,9 @@ export function initMenu() {
     e.stopPropagation();
     setOpen(!nav.classList.contains('open'));
   });
-  nav
-    .querySelectorAll('.links a')
-    .forEach((link) => link.addEventListener('click', () => setOpen(false)));
+  $$('header.top nav .links a').forEach((link) =>
+    link.addEventListener('click', () => setOpen(false)),
+  );
   document.addEventListener('click', (e) => {
     if (!nav.contains(e.target)) setOpen(false);
   });
@@ -26,6 +29,6 @@ export function initMenu() {
     if (e.key === 'Escape') setOpen(false);
   });
   addEventListener('resize', () => {
-    if (innerWidth >= 700) setOpen(false);
+    if (!isMobile()) setOpen(false);
   });
 }

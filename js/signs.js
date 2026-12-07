@@ -2,10 +2,22 @@
  * Vägskyltarna vid korsningarna: vilka val som finns, hur skyltarna ritas och
  * hur de placeras (linjerade mot innehållet och med stolpen vid vägkanten).
  */
-import { IS_MOBILE, MOBILE_HOME_X, ROAD_W, Y, baseZoom, screenToWorldX } from './config.js';
-import { $, byId, contentLeft, contentRight } from './util.js';
+import {
+  IS_MOBILE,
+  ROAD_W,
+  Y,
+  baseZoom,
+  homeCamX,
+  isCompact,
+  isDesktop,
+  isLaptop,
+  isMobile,
+  screenToWorldX,
+} from './config.js';
+import { COLOR } from './colors.js';
+import { $, $$, byId, contentLeft, contentRight } from './util.js';
 import { routes, ROUNDABOUTS, RING_R, MARKS, arcRoute, fullSegment } from './routes.js';
-import { ROAD_TYPE, roadGeometry } from './roads.js';
+import { ROAD_TYPE, cachedGeometry } from './roads.js';
 
 /** Skyltarna ritas i 75 % av SVG-storleken. */
 export const SIGN_SCALE = 0.75;
@@ -27,7 +39,7 @@ export const CHOICES = {
     label: 'Kontakta nu',
     dir: 'right',
     pole: 150,
-    at: [innerWidth < 900 ? 2860 : 3010, 1338],
+    at: [isCompact() ? 2860 : 3010, 1338],
     segs: (arm) => [fullSegment(arcRoute('RB1', arm, 'E')), ['K', 0, MARKS.kontakt]],
     end: () => ['K', MARKS.kontakt],
   },
@@ -45,7 +57,7 @@ export const CHOICES = {
     label: 'Tjänster',
     dir: 'right',
     pole: DEFAULT_POLE,
-    at: [innerWidth >= 900 && innerWidth < 1200 ? 2845 : 2885, 3944],
+    at: [isLaptop() ? 2845 : 2885, 3944],
     segs: (arm) => [fullSegment(arcRoute('RB2', arm, 'E')), ['T', 0, MARKS.akut]],
     end: () => ['T', MARKS.akut],
   },
@@ -95,13 +107,12 @@ export const signButtons = {};
 /**
  * SVG för en blå vägvisare (pil åt höger/vänster) på en stolpe.
  * Texten skalas så att den får samma storlek på skärmen oavsett zoom.
+ * `key` gör stolpens gradient-id unikt per skylt.
  * @returns {{width:number, postX:number, html:string}} width och postX i världspixlar
  */
-export function signSvg(label, dir, pole = DEFAULT_POLE) {
-  const fontSize =
-    Math.round(
-      ((innerWidth >= 900 ? 18 : innerWidth >= 700 ? 12 : 10) / (SIGN_SCALE * baseZoom())) * 10,
-    ) / 10;
+function signSvg(key, label, dir, pole = DEFAULT_POLE) {
+  const screenSize = isCompact() ? (isMobile() ? 10 : 12) : 18;
+  const fontSize = Math.round((screenSize / (SIGN_SCALE * baseZoom())) * 10) / 10;
   const textW = label.length * fontSize * 0.65;
   const bodyW = Math.round(textW + 52);
   const viewW = bodyW + 34 + 16;
@@ -121,10 +132,10 @@ export function signSvg(label, dir, pole = DEFAULT_POLE) {
   return {
     width: viewW * SIGN_SCALE,
     postX: postX * SIGN_SCALE,
-    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#8c959a"/><stop offset=".5" stop-color="#e3e7e9"/><stop offset="1" stop-color="#7a8388"/></linearGradient></defs>
-  <rect x="${postX - 5}" y="88" width="10" height="${pole}" fill="url(#pg)"/>
+    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}" aria-hidden="true" focusable="false"><defs><linearGradient id="pg-${key}" x1="0" x2="1"><stop offset="0" stop-color="#8c959a"/><stop offset=".5" stop-color="#e3e7e9"/><stop offset="1" stop-color="#7a8388"/></linearGradient></defs>
+  <rect x="${postX - 5}" y="88" width="10" height="${pole}" fill="url(#pg-${key})"/>
   <g class="plate"><path d="${plate}" fill="#2a5fb4"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="4"/>
-  <text x="${postX}" y="${54 + fontSize * 0.35}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="600" font-size="${fontSize}" fill="#F1F1E9" letter-spacing=".5">${text}</text></g></svg>`,
+  <text x="${postX}" y="${54 + fontSize * 0.35}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="600" font-size="${fontSize}" fill="${COLOR.heading}" letter-spacing=".5">${text}</text></g></svg>`,
   };
 }
 
@@ -132,7 +143,7 @@ export function signSvg(label, dir, pole = DEFAULT_POLE) {
 export function createSigns(onChoose) {
   for (const key in CHOICES) {
     const c = CHOICES[key];
-    const sign = signSvg(c.label, c.dir, c.pole);
+    const sign = signSvg(key, c.label, c.dir, c.pole);
     const w = sign.width;
     const h = (PLATE_H + c.pole) * SIGN_SCALE;
     const button = document.createElement('button');
@@ -159,15 +170,15 @@ export function createSigns(onChoose) {
 
 /** Under 1200 px: högerpilarna (Tjänster, Kontakta nu) slutar vid innehållets högerkant. */
 export function alignSigns() {
-  if (innerWidth >= 1200) return;
+  if (isDesktop()) return;
   const right = contentRight();
   if (right == null) return;
   const z = baseZoom();
-  const camX = innerWidth < 700 ? MOBILE_HOME_X : innerWidth < 900 ? 2400 : 2500;
+  const camX = homeCamX();
   ['R2T', 'K'].forEach((key) => {
     const c = CHOICES[key];
     const el = signButtons[key];
-    const sign = signSvg(c.label, c.dir, c.pole);
+    const sign = signSvg(key, c.label, c.dir, c.pole);
     const tip = (sign.width / SIGN_SCALE - 8) * SIGN_SCALE; // pilspetsens x i skylten
     const left = Math.round(screenToWorldX(camX, right, z) - tip);
     el.style.left = left + 'px';
@@ -182,7 +193,7 @@ function placeRoundabout3Signs() {
   const right = contentRight();
   if (left == null || right == null) return;
   const z = baseZoom();
-  const camX = innerWidth < 900 ? 1700 : 1553;
+  const camX = isCompact() ? 1700 : 1553;
   const leftX = screenToWorldX(camX, left, z);
   const rightX = screenToWorldX(camX, right, z);
   [
@@ -209,7 +220,7 @@ function topAlign(keys) {
     const c = CHOICES[key];
     const el = signButtons[key];
     const pole = Math.round((c.at[1] - top) / SIGN_SCALE - PLATE_H);
-    const sign = signSvg(c.label, c.dir, pole);
+    const sign = signSvg(key, c.label, c.dir, pole);
     c.pole = pole;
     el.innerHTML = sign.html;
     c.height = (PLATE_H + pole) * SIGN_SCALE;
@@ -229,15 +240,12 @@ export function snapSigns() {
   const SEARCH = 140;
   const geometries = [];
   for (const key in ROAD_TYPE) {
-    if (routes[key]) geometries.push(roadGeometry(key));
+    if (routes[key]) geometries.push(cachedGeometry(key));
   }
-  // när vägarna redan är ritade används asfaltens faktiska form
-  const asphaltFills = [...document.querySelectorAll('#roadSvg path[fill="#3a3f44"]')];
-  const asphaltStrokes = [
-    ...document.querySelectorAll(
-      '#roadSvg path[stroke="#3a3f44"],#roadSvg circle[stroke="#3a3f44"]',
-    ),
-  ];
+  // när vägarna redan är ritade används asfaltens faktiska form (fyllda ytor och breda linjer)
+  const asphalt = $$('#roadSvg .asphalt');
+  const asphaltFills = asphalt.filter((e) => e.getAttribute('fill') !== 'none');
+  const asphaltStrokes = asphalt.filter((e) => e.getAttribute('fill') === 'none');
   const svg = byId('roadSvg');
 
   for (const key in CHOICES) {
@@ -295,5 +303,5 @@ export function snapSigns() {
     c.rect.y = c.at[1] - c.height;
   }
   topAlign(['R3S', 'R3T']);
-  if (innerWidth < 700) topAlign(['R2F', 'R2T']);
+  if (isMobile()) topAlign(['R2F', 'R2T']);
 }

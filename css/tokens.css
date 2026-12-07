@@ -24,6 +24,7 @@
   --font-display: Kororo, Kokoro, Barlow, system-ui, sans-serif; /* rubriker, labels */
   --font-body: 'EB Garamond', Georgia, serif; /* brödtext (vikt 300) */
   --font-ui: Barlow, system-ui, sans-serif; /* knappar, meny */
+  --font-condensed: 'Barlow Condensed', Barlow, sans-serif; /* smala rubriker, bubblor, vägtext */
 
   /* Typskala i korten. Världen är zoomad, så storleken delas med --z
      för att texten ska få rätt storlek på skärmen. Mindre skala <900 px

@@ -9,8 +9,14 @@ import {
   MOBILE_TJANSTER_X,
   STRETCH_Y,
   FORDON_CUT_Y,
+  OFFICE,
   Y,
   baseZoom,
+  homeCamX,
+  isCompact,
+  isDesktop,
+  isLaptop,
+  isMobile,
   screenToWorldX,
 } from './config.js';
 import { $$, byId, contentLeft, contentRight } from './util.js';
@@ -29,10 +35,26 @@ export const CARDS = {
   'c-lot': [1042, 5160, 620, 84],
 };
 
-/** Sätter kortets x i både CARDS och DOM. */
-function setCardX(id, x) {
-  CARDS[id][0] = x;
-  byId(id).style.left = x + 'px';
+/**
+ * Placerar ett kort: uppdaterar CARDS och kortets stil. Bara angivna värden ändras.
+ * minHeight påverkar bara stilen (höjden i CARDS mäts upp separat).
+ */
+export function placeCard(id, { x, y, w, minHeight }) {
+  const rect = CARDS[id];
+  const style = byId(id).style;
+  if (x !== undefined) {
+    rect[0] = x;
+    style.left = x + 'px';
+  }
+  if (y !== undefined) {
+    rect[1] = y;
+    style.top = y + 'px';
+  }
+  if (w !== undefined) {
+    rect[2] = w;
+    style.width = w + 'px';
+  }
+  if (minHeight !== undefined) style.minHeight = minHeight + 'px';
 }
 
 /** Uppdaterar höjden i CARDS från DOM (parkeringsskylten har fast höjd). */
@@ -47,14 +69,9 @@ function measureHeights() {
 export function positionCards() {
   for (const id in CARDS) {
     const [x, y, w, h] = CARDS[id];
-    Object.assign(byId(id).style, {
-      left: x + 'px',
-      top: y + 'px',
-      width: w + 'px',
-      minHeight: h + 'px',
-    });
+    placeCard(id, { x, y, w, minHeight: h });
   }
-  if (innerWidth >= 900) return;
+  if (!isCompact()) return;
   // mobil/platta: [x, y, bredd]
   const SMALL = {
     'c-hem': [2040, 700, 480],
@@ -76,22 +93,13 @@ export function positionCards() {
       else if (id === 'c-akut') y = y0 + STRETCH_Y + 220;
       else y = Y(y0);
     }
-    CARDS[id][0] = x;
-    CARDS[id][1] = y;
-    CARDS[id][2] = w;
-    Object.assign(byId(id).style, {
-      left: x + 'px',
-      top: y + 'px',
-      width: w + 'px',
-      minHeight: '0px',
-    });
+    placeCard(id, { x, y, w, minHeight: 0 });
   }
 }
 
 /** Laptop (900–1199): egna lägen och bredder för några kort. */
 export function applyLaptop() {
-  if (innerWidth < 900 || innerWidth >= 1200) return;
-  document.documentElement.style.setProperty('--z', baseZoom());
+  if (!isLaptop()) return;
   const LAPTOP = {
     'c-hem': [1893, 700, 580],
     'c-om': [2390, 2290, 650],
@@ -101,10 +109,7 @@ export function applyLaptop() {
   };
   for (const id in LAPTOP) {
     const [x, y, w] = LAPTOP[id];
-    CARDS[id][0] = x;
-    CARDS[id][1] = y;
-    CARDS[id][2] = w;
-    Object.assign(byId(id).style, { left: x + 'px', top: y + 'px', width: w + 'px' });
+    placeCard(id, { x, y, w });
   }
   measureHeights();
   anchorAkut();
@@ -112,22 +117,19 @@ export function applyLaptop() {
 
 /** Platta 700–899: hero-texten börjar vid innehållsbredden (650 px). */
 export function applyTablet() {
+  if (isMobile() || !isCompact()) return;
   const vw = innerWidth;
-  if (vw < 700 || vw >= 900) return;
   const z = baseZoom();
-  const x = Math.round(2400 + ((vw - 650) / 2 - vw / 2) / z);
-  setCardX('c-hem', x);
+  placeCard('c-hem', { x: Math.round(2400 + ((vw - 650) / 2 - vw / 2) / z) });
 }
 
 /** Under 1200 px: Om-kortets högerkant linjerar mot menyns högerkant. */
 export function applyOm() {
-  const vw = innerWidth;
-  if (vw >= 1200) return;
+  if (isDesktop()) return;
   const right = contentRight();
   if (right == null) return;
-  const z = baseZoom();
-  const camX = vw < 700 ? MOBILE_HOME_X : vw < 900 ? 2400 : 2500;
-  setCardX('c-om', Math.round(screenToWorldX(camX, right, z) - CARDS['c-om'][2]));
+  const x = screenToWorldX(homeCamX(), right, baseZoom()) - CARDS['c-om'][2];
+  placeCard('c-om', { x: Math.round(x) });
 }
 
 /** Om-kortet centreras lodrätt kring y=2600 (mobil lite lägre). */
@@ -135,7 +137,7 @@ export function centerOm() {
   const el = byId('c-om');
   const h = el.offsetHeight;
   if (!h) return;
-  const y = Math.round(2600 - h / 2 + (innerWidth < 700 ? 93 : 0));
+  const y = Math.round(2600 - h / 2 + (isMobile() ? 93 : 0));
   el.style.top = y + 'px';
   CARDS['c-om'][1] = y;
   CARDS['c-om'][3] = h;
@@ -143,7 +145,7 @@ export function centerOm() {
 
 /** Desktop/laptop: olyckskortets nederkant står vid y=3878 (ovanför vägen). */
 function anchorAkut() {
-  if (innerWidth < 900) return;
+  if (isCompact()) return;
   const el = byId('c-akut');
   const h = el.offsetHeight;
   if (!h) return;
@@ -167,10 +169,10 @@ export function applyZ() {
 
 /** Från 900 px: Fordon-kortet börjar vid logotypens vänsterkant. */
 export function alignFordon() {
-  if (innerWidth < 900) return;
+  if (isCompact()) return;
   const left = contentLeft();
   if (left == null) return;
-  setCardX('c-fordon', Math.round(screenToWorldX(1553, left, baseZoom())));
+  placeCard('c-fordon', { x: Math.round(screenToWorldX(1553, left, baseZoom())) });
 }
 
 /**
@@ -183,13 +185,13 @@ export function layoutPeople() {
   const contact = byId('c-kontakt');
   if (contact && contact.offsetHeight) CARDS['c-kontakt'][3] = contact.offsetHeight;
   const cards = $$('.pcard');
-  const X = 4110; // kontorets vänsterkant
-  const WIDTH = 740; // kontorets bredd
+  const X = OFFICE.x;
+  const WIDTH = OFFICE.w;
   const GAP = 16;
   const BOTTOM = 1056;
   if (!cards.length) return false;
 
-  if (innerWidth < 900) {
+  if (isCompact()) {
     let y = BOTTOM;
     for (let i = cards.length - 1; i >= 0; i--) {
       const card = cards[i];
@@ -214,17 +216,13 @@ export function layoutPeople() {
   const ROAD_GAP = 14;
   const SHADOW = 16;
   const top = Math.round(ROAD_Y - ROAD_GAP - SHADOW - contact.offsetHeight);
-  CARDS['c-kontakt'][1] = top;
-  contact.style.top = top + 'px';
-  CARDS['c-kontakt'][0] = Math.round(X - (ROAD_GAP + SHADOW) - contact.offsetWidth);
-  contact.style.left = CARDS['c-kontakt'][0] + 'px';
-  cards.forEach((card, i) =>
-    Object.assign(card.style, {
-      left: X + i * (w + GAP) + 'px',
-      top: top + 'px',
-      minHeight: h + 'px',
-    }),
-  );
+  placeCard('c-kontakt', {
+    x: Math.round(X - (ROAD_GAP + SHADOW) - contact.offsetWidth),
+    y: top,
+  });
+  cards.forEach((card) => {
+    card.style.minHeight = h + 'px';
+  });
 
   let officeMoved = false;
   if (state.officeY !== top) {
@@ -235,7 +233,7 @@ export function layoutPeople() {
   // slutläge: smala kort i rad under kontorets fönster (de vidgas vid inzoomning)
   const CARD_W = 168;
   const CARD_GAP = 12;
-  const startX = 4440 - (3 * CARD_W + 2 * CARD_GAP) / 2;
+  const startX = OFFICE.roadX - (3 * CARD_W + 2 * CARD_GAP) / 2;
   cards.forEach((card, i) => {
     card.style.top = top + 400 + 'px';
     card.style.width = CARD_W + 'px';
@@ -246,7 +244,7 @@ export function layoutPeople() {
 
 /** Mobil: kort och skyltar på vänster sida linjerar mot innehållets vänsterkant (358 px-bredden). */
 export function alignMobile() {
-  if (innerWidth >= 700) return;
+  if (!isMobile()) return;
   const left = contentLeft();
   if (left == null) return;
   const z = baseZoom();
@@ -260,26 +258,15 @@ export function alignMobile() {
     ['c-fordon', 1700],
     ['c-kontakt', 4016],
   ].forEach(([id, camX]) => {
-    const el = byId(id);
-    if (!el || !CARDS[id]) return;
-    setCardX(id, alignX(camX));
+    if (!byId(id) || !CARDS[id]) return;
+    placeCard(id, { x: alignX(camX) });
   });
 
   // olyckskortet går ut till menyns högerkant; tjänstekortet slutar före vägen (x=4300)
   const rightWorld = screenToWorldX(MOBILE_TJANSTER_X, contentRight() ?? innerWidth - 16, z);
   const leftWorld = alignX(MOBILE_TJANSTER_X);
-  CARDS['c-akut'][2] = Math.round(rightWorld - leftWorld);
-  byId('c-akut').style.width = CARDS['c-akut'][2] + 'px';
-  const tjY = Y(4380);
-  const tjW = Math.round(4300 - 75 - leftWorld);
-  CARDS['c-tjanster'][0] = leftWorld;
-  CARDS['c-tjanster'][1] = tjY;
-  CARDS['c-tjanster'][2] = tjW;
-  Object.assign(byId('c-tjanster').style, {
-    left: leftWorld + 'px',
-    top: tjY + 'px',
-    width: tjW + 'px',
-  });
+  placeCard('c-akut', { w: Math.round(rightWorld - leftWorld) });
+  placeCard('c-tjanster', { x: leftWorld, y: Y(4380), w: Math.round(4300 - 75 - leftWorld) });
 
   // vänsterpilarna (Fordon) linjerar mot samma kant
   [

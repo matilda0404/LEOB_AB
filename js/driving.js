@@ -3,13 +3,15 @@
  * överbländning ("teleport") och genvägar till stopp från menyn/kartan.
  */
 import { REDUCE_MOTION } from './config.js';
-import { $ } from './util.js';
+import { byId } from './util.js';
 import { routes, MARKS, STOP_TARGETS, arcRoute, fullSegment, stopAt } from './routes.js';
 import { CHOICES } from './signs.js';
 import { placeVehicle, stepHeading } from './car.js';
 import { applyCam, camTarget } from './camera.js';
 import { onStop } from './stops.js';
 import { state } from './state.js';
+
+const fade = byId('fade');
 
 /** Mjuk start och inbromsning. */
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -111,7 +113,6 @@ export function choose(key) {
 export function teleport(routeKey, s, after) {
   if (state.mode !== 'scroll' || state.officeBusy) return;
   state.mode = 'tele';
-  const fade = $('#fade');
   fade.style.opacity = 1;
   setTimeout(
     () => {
@@ -188,4 +189,20 @@ export function contact() {
     return;
   }
   teleport('K', MARKS.kontakt);
+}
+
+/**
+ * "Hitta kontaktuppgifter": kör fram till kontoret och zooma in. Från andra
+ * vägar bländas bilen först över till Kontakt-stoppet. Pågår en körning eller
+ * överbländning gäller valet om den slutar på Kontakt-vägen.
+ */
+export function visitOffice() {
+  if (state.officeOpen || state.officeBusy) return;
+  if (state.mode === 'scroll' && state.route !== 'K') {
+    teleport('K', MARKS.kontakt, () => {
+      state.officeAuto = true;
+    });
+    return;
+  }
+  state.officeAuto = true;
 }

@@ -45,8 +45,15 @@
     height: 68px;
   }
 
+  /* Etiketten döljs visuellt men ger fortfarande knappen dess namn */
   #minimap .tag {
-    display: none;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
   }
 
   /* Korten blir en kolumn */
@@ -77,7 +84,7 @@
     margin-bottom: 12px;
   }
 
-  .plogos span {
+  .plogos li {
     font-size: 22px;
   }
 
@@ -225,6 +232,17 @@
     background: none;
     border: 0;
     white-space: normal;
+  }
+
+  /* Klickytor på minst 44 px på skärmen (världen är skalad med --z) */
+  .tip,
+  .pillbtn {
+    min-height: calc(44px / var(--z, 0.8));
+  }
+
+  /* Tillbaka-knappen ligger utanför världen och skalas inte */
+  #ofBack {
+    min-height: 44px;
   }
 
   /* Hemtexten radbryts smalare */

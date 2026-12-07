@@ -3,7 +3,8 @@
  * Kartbilden är en kopia av världens SVG, med fordon och olyckan förenklade.
  */
 import { WORLD_W, WORLD_H } from './config.js';
-import { $, SVG_NS } from './util.js';
+import { COLOR } from './colors.js';
+import { $, $$, SVG_NS } from './util.js';
 import { PARKING_ORDER } from './vehicles.js';
 import { LOT, stallX, stallY } from './parkingLot.js';
 import { CARDS } from './layout.js';
@@ -16,19 +17,31 @@ const minimap = $('#minimap');
 const miniImg = $('#mmImg');
 const miniCar = $('#mmCar');
 const modal = $('#mapModal');
+const closeButton = $('#mapClose');
+const fullImg = $('#fmImg');
+
+/** Allt utanför dialogen görs inert medan kartan är öppen (fokus stannar i dialogen). */
+const outside = $$('header.top, #view, #minimap, #ofBack');
 
 let miniWidth = 0; // minikartans bredd (mäts om efter storleksändring)
 let miniSizeKey = '';
+let mapUrl = null; // blob-adressen till kartbilden (släpps när en ny skapas)
+let opener = null; // elementet som hade fokus när kartan öppnades
 
-/** Kopplar klick på minikartan, stängknappen och bakgrunden. */
+/** Kopplar klick på minikartan, stängknappen, bakgrunden och Escape. */
 export function initMap() {
   addEventListener('resize', () => {
     miniWidth = 0;
   });
   minimap.addEventListener('click', openMap);
-  $('#mapClose').addEventListener('click', closeMap);
+  closeButton.addEventListener('click', () => closeMap());
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeMap();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !isMapOpen()) return;
+    e.preventDefault(); // markerar att Escape är använd (kontoret stängs inte samtidigt)
+    closeMap();
   });
 }
 
@@ -43,16 +56,17 @@ export function makeMap() {
   const extras = document.createElementNS(SVG_NS, 'g');
   extras.innerHTML =
     PARKING_ORDER.map((id) => {
-      const fill = id === 'slap' ? '#9aa0a4' : id === 'lastmaskin' ? '#FFEA00' : '#eef0ec';
+      const fill = id === 'slap' ? '#9aa0a4' : id === 'lastmaskin' ? COLOR.accent : '#eef0ec';
       return `<rect x="${stallX(id) - 18}" y="${stallY(id) - 40}" width="36" height="80" rx="6" fill="${fill}"/>`;
     }).join('') +
-    `<rect x="${SCENE.x - 140}" y="${SCENE.y - 60}" width="280" height="14" fill="#FFEA00"/>`;
+    `<rect x="${SCENE.x - 140}" y="${SCENE.y - 60}" width="280" height="14" fill="${COLOR.accent}"/>`;
   copy.appendChild(extras);
-  const url = URL.createObjectURL(
+  if (mapUrl) URL.revokeObjectURL(mapUrl);
+  mapUrl = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }),
   );
-  miniImg.src = url;
-  $('#fmImg').src = url;
+  miniImg.src = mapUrl;
+  fullImg.src = mapUrl;
 }
 
 /** Centrerar minikartan på bilen och vrider bilsymbolen. */
@@ -71,8 +85,12 @@ export function updateMini(p) {
 
 /** Öppnar helskärmskartan med klickbara platser, bilens läge och synfältet. */
 function openMap() {
+  opener = document.activeElement;
   modal.hidden = false;
   document.body.classList.add('map-open');
+  outside.forEach((el) => {
+    el.inert = true;
+  });
   const availW = innerWidth - 32 - 52;
   const availH = innerHeight - 80 - 16 - modal.querySelector('.map-head').offsetHeight - 40;
   const scale = Math.min(availW / WORLD_W, availH / WORLD_H);
@@ -89,7 +107,7 @@ function openMap() {
     el.style.left = x * scale + 'px';
     el.style.top = y * scale + 'px';
     el.addEventListener('click', () => {
-      closeMap();
+      closeMap(false);
       setTimeout(onClick, 120);
     });
     labels.appendChild(el);
@@ -98,14 +116,19 @@ function openMap() {
     const [x, y, w, h] = CARDS[id];
     return [x + w / 2, y + h / 2];
   };
-  addLabel('Hem', ...cardCenter('c-hem'), () => goStop('hem'));
-  addLabel('Om oss', ...cardCenter('c-om'), () => goStop('om'));
-  addLabel('Sverige & utlandet', ...cardCenter('c-utland'), () => goStop('utland'));
-  addLabel('Olycka', ...cardCenter('c-akut'), () => goStop('akut'));
-  addLabel('Tjänster', ...cardCenter('c-tjanster'), () => goStop('tjanster'));
-  addLabel('Fordon', ...cardCenter('c-fordon'), () => goStop('fordon'));
-  addLabel('Parkering', LOT.x + LOT.w / 2, LOT.y + LOT.h / 2, () => goStop('parkering'));
-  addLabel('Kontakt', ...cardCenter('c-kontakt'), () => goStop('kontakt'));
+  // åk till stoppet och flytta fokus till målkortets rubrik
+  const go = (id) => () => {
+    goStop(id);
+    focusHeading(id);
+  };
+  addLabel('Hem', ...cardCenter('c-hem'), go('hem'));
+  addLabel('Om oss', ...cardCenter('c-om'), go('om'));
+  addLabel('Sverige & utlandet', ...cardCenter('c-utland'), go('utland'));
+  addLabel('Olycka', ...cardCenter('c-akut'), go('akut'));
+  addLabel('Tjänster', ...cardCenter('c-tjanster'), go('tjanster'));
+  addLabel('Fordon', ...cardCenter('c-fordon'), go('fordon'));
+  addLabel('Parkering', LOT.x + LOT.w / 2, LOT.y + LOT.h / 2, go('parkering'));
+  addLabel('Kontakt', ...cardCenter('c-kontakt'), go('kontakt'));
 
   const p = state.carPos;
   $('#fmCar').style.left = p.x * scale + 'px';
@@ -120,10 +143,24 @@ function openMap() {
   view.top = (state.cam.y - v.ay / v.z) * scale + 'px';
   view.width = (v.vw / v.z) * scale + 'px';
   view.height = (v.vh / v.z) * scale + 'px';
-  $('#mapClose').focus({ preventScroll: true });
+  closeButton.focus({ preventScroll: true });
 }
 
-export function closeMap() {
+/** Stänger kartan. restoreFocus = false när fokus flyttas någon annanstans (val av plats). */
+function closeMap(restoreFocus = true) {
   modal.hidden = true;
   document.body.classList.remove('map-open');
+  outside.forEach((el) => {
+    el.inert = false;
+  });
+  if (restoreFocus && opener && opener.isConnected) opener.focus({ preventScroll: true });
+  opener = null;
+}
+
+/** Fokus till rubriken i stoppets kort (rubriken blir fokuserbar från JS). */
+function focusHeading(id) {
+  const heading = $(`[data-stop="${id}"] :is(h1, h2)`);
+  if (!heading) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }

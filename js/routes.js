@@ -3,7 +3,7 @@
  * punkter längs vägarna och stoppen (sidorna) som bilen passerar.
  */
 import { IS_MOBILE, MOBILE_HOME_X, Y, FORDON_CUT_Y, ROAD_W } from './config.js';
-import { f2, toRad, unitVec } from './util.js';
+import { f2, toDeg, toRad, unitVec } from './util.js';
 import { buildLut, firstS, nearestS, posAt } from './geometry.js';
 
 /* ---------- Rondeller ---------- */
@@ -98,6 +98,13 @@ export function armWidth(rb, arm) {
 }
 
 /**
+ * Avstånd längs armen från rondellens mitt till mitten på avrundningscirkeln
+ * (radie FLARE_R) för en arm med halva bredden halfW.
+ */
+export const flareAlong = (halfW) =>
+  Math.sqrt((RING_R + ROAD_W / 2 + FLARE_R) ** 2 - (halfW + FLARE_R) ** 2);
+
+/**
  * Vinkel (grader) från armens mittlinje till punkten där den avrundade
  * vidgningen möter rondellens ytterkant. In-/utfarterna ansluter där.
  */
@@ -106,37 +113,39 @@ for (const [rb, arms] of Object.entries(ROUNDABOUT_ARMS)) {
   flareAngle[rb] = {};
   for (const arm of arms) {
     const halfW = armWidth(rb, arm) / 2;
-    const along = Math.sqrt((RING_R + ROAD_W / 2 + FLARE_R) ** 2 - (halfW + FLARE_R) ** 2);
-    flareAngle[rb][arm] = (Math.atan2(halfW + FLARE_R, along) * 180) / Math.PI;
+    flareAngle[rb][arm] = toDeg(Math.atan2(halfW + FLARE_R, flareAlong(halfW)));
   }
+}
+
+/**
+ * Punkterna för en in- eller utfart: O = yttre punkt på armen, J = anslutning
+ * på ringen (vid vinkeln th + side·fl), u = armens riktning, t = ringens tangent i J.
+ * side = -1 för infart, +1 för utfart.
+ */
+function armPoints(rb, arm, side) {
+  const th = ARM_ANGLE[arm];
+  const angle = th + side * flareAngle[rb][arm];
+  const c = ROUNDABOUTS[rb];
+  const [ux, uy] = unitVec(th);
+  const [jx, jy] = unitVec(angle);
+  return {
+    O: [c.x + ux * ENTRY_R, c.y + uy * ENTRY_R],
+    J: [c.x + jx * RING_R, c.y + jy * RING_R],
+    u: [ux, uy],
+    t: [Math.sin(toRad(angle)), -Math.cos(toRad(angle))],
+  };
 }
 
 /** Infart: från armens yttre punkt, högersväng in i ringen (moturs trafik). */
 function entryPath(rb, arm) {
-  const th = ARM_ANGLE[arm];
-  const fl = flareAngle[rb][arm];
-  const c = ROUNDABOUTS[rb];
-  const [ux, uy] = unitVec(th);
-  const [jx, jy] = unitVec(th - fl);
-  const tx = Math.sin(toRad(th - fl));
-  const ty = -Math.cos(toRad(th - fl));
-  const O = [c.x + ux * ENTRY_R, c.y + uy * ENTRY_R]; // yttre punkt på armen
-  const J = [c.x + jx * RING_R, c.y + jy * RING_R]; // anslutning på ringen
-  return `M${f2(O[0])},${f2(O[1])} C${f2(O[0] - ux * 45)},${f2(O[1] - uy * 45)} ${f2(J[0] - tx * 45)},${f2(J[1] - ty * 45)} ${f2(J[0])},${f2(J[1])}`;
+  const { O, J, u, t } = armPoints(rb, arm, -1);
+  return `M${f2(O[0])},${f2(O[1])} C${f2(O[0] - u[0] * 45)},${f2(O[1] - u[1] * 45)} ${f2(J[0] - t[0] * 45)},${f2(J[1] - t[1] * 45)} ${f2(J[0])},${f2(J[1])}`;
 }
 
 /** Utfart: från ringen ut till armens yttre punkt. */
 function exitPath(rb, arm) {
-  const th = ARM_ANGLE[arm];
-  const fl = flareAngle[rb][arm];
-  const c = ROUNDABOUTS[rb];
-  const [ux, uy] = unitVec(th);
-  const [jx, jy] = unitVec(th + fl);
-  const tx = Math.sin(toRad(th + fl));
-  const ty = -Math.cos(toRad(th + fl));
-  const O = [c.x + ux * ENTRY_R, c.y + uy * ENTRY_R];
-  const J = [c.x + jx * RING_R, c.y + jy * RING_R];
-  return `M${f2(J[0])},${f2(J[1])} C${f2(J[0] + tx * 45)},${f2(J[1] + ty * 45)} ${f2(O[0] - ux * 45)},${f2(O[1] - uy * 45)} ${f2(O[0])},${f2(O[1])}`;
+  const { O, J, u, t } = armPoints(rb, arm, 1);
+  return `M${f2(J[0])},${f2(J[1])} C${f2(J[0] + t[0] * 45)},${f2(J[1] + t[1] * 45)} ${f2(O[0] - u[0] * 45)},${f2(O[1] - u[1] * 45)} ${f2(O[0])},${f2(O[1])}`;
 }
 
 /**
@@ -179,7 +188,7 @@ export const MARKS = {
 /* ---------- Stopp (en skärm/sida vardera) ---------- */
 
 /** Stopp i prioritetsordning; första stopp vars test matchar gäller. */
-export const STOPS = [
+const STOPS = [
   {
     id: 'hem',
     routes: ['ring', 'B', 'K'],

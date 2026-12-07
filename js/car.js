@@ -2,7 +2,7 @@
  * Bilen (och släpet): ritning av fordonet och placering längs vägen.
  */
 import { REDUCE_MOTION, ROAD_W, VEHICLE_SCALE } from './config.js';
-import { byId, smoothstep, toRad } from './util.js';
+import { byId, clamp, smoothstep, toRad } from './util.js';
 import { posAt } from './geometry.js';
 import { routes } from './routes.js';
 import { VEHICLES, vehicleSvg } from './vehicles.js';
@@ -27,16 +27,14 @@ export function renderCar() {
 /** Vänder bilen gradvis mot önskad riktning (max 0,06 per bildruta). */
 export function stepHeading() {
   const diff = state.headingTarget - state.heading;
-  state.heading = REDUCE_MOTION
-    ? state.headingTarget
-    : state.heading + Math.max(-0.06, Math.min(0.06, diff));
+  state.heading = REDUCE_MOTION ? state.headingTarget : state.heading + clamp(diff, -0.06, 0.06);
 }
 
 /**
  * Bilens pose vid sträckan s: bilen kör i högra körfältet (en kvarts vägbredd
  * från mitten). När den vänds (heading → 1) byter den körfält och roterar 180°.
  */
-export function pose(routeKey, s) {
+function pose(routeKey, s) {
   const p = posAt(routes[routeKey], s);
   const e = smoothstep(state.heading);
   const a = toRad(p.ang);
