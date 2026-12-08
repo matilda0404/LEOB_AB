@@ -4,6 +4,13 @@
      mobil < 700 · platta 700–899 · laptop 900–1199 · desktop >= 1200
    ===================================================================== */
 
+/* ---------- Desktop >= 1200: innehållsbredd 1100 px (aldrig smalare marginal än 16 px) ---------- */
+@media (min-width: 1200px) {
+  header.top {
+    padding: 0 max(16px, calc((100vw - 1100px) / 2));
+  }
+}
+
 /* ---------- Laptop 900–1199: innehållsbredd 850 px ---------- */
 @media (min-width: 900px) and (max-width: 1199px) {
   header.top {

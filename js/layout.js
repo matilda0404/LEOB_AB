@@ -115,6 +115,61 @@ export function applyLaptop() {
   anchorAkut();
 }
 
+/** Desktop: kamerans vågräta låsning vid Kontakt (sätts av applyDesktop). */
+export const desktopLock = { kontakt: 4016 };
+
+/* Desktop: vägarna som korten inte får gå in i (världs-x). */
+const HOME_ROAD_LEFT = 2475; // Hem/Utland slutar före vägen ned från Hem (som laptopens kort)
+const OM_ROAD_RIGHT = 2390; // Om-kortet börjar inte förrän efter Om-vägens krök
+const TJANSTER_X = 3750;
+
+/**
+ * Desktop (>= 1200): som laptop, men räknat ur zoomen – korten linjerar mot innehållets
+ * kanter (1100 px) vid respektive kameralåsning.
+ */
+export function applyDesktop() {
+  if (!isDesktop()) return;
+  const left = contentLeft();
+  const right = contentRight();
+  if (left == null || right == null) return;
+  const z = baseZoom();
+  const leftAt = (camX) => Math.round(screenToWorldX(camX, left, z));
+  const rightAt = (camX) => Math.round(screenToWorldX(camX, right, z));
+  const home = homeCamX();
+
+  // Hem och Utland: vänsterkant i innehållets vänsterkant, slutar före vägen
+  const homeLeft = leftAt(home);
+  placeCard('c-hem', { x: homeLeft, w: Math.min(700, HOME_ROAD_LEFT - homeLeft) });
+  placeCard('c-utland', { x: homeLeft, w: Math.min(640, HOME_ROAD_LEFT - homeLeft) });
+
+  // Om: högerkant i innehållets högerkant
+  const omRight = rightAt(home);
+  const omW = Math.min(680, omRight - OM_ROAD_RIGHT);
+  placeCard('c-om', { x: omRight - omW, w: omW });
+
+  // Olyckan: vänsterkant i innehållets vänsterkant. Tjänster står kvar (som på laptop)
+  // men slutar senast vid innehållets högerkant.
+  const lockT = 4016;
+  const akutLeft = leftAt(lockT);
+  placeCard('c-akut', { x: akutLeft, w: Math.min(640, rightAt(lockT) - akutLeft) });
+  placeCard('c-tjanster', { x: TJANSTER_X, w: Math.min(700, rightAt(lockT) - TJANSTER_X) });
+
+  // Kontakt: kortet börjar i innehållets vänsterkant och slutar vid kontoret (layoutPeople).
+  // Kameran ställs så att personkorten slutar vid högerkanten, men inte så långt åt
+  // vänster att kortet når in i Hem-vyns innehållsbredd (då står personkorten innanför kanten).
+  const half = innerWidth / 2;
+  const peopleRight = OFFICE.roadX + PEOPLE_ROW_W / 2;
+  const homeRight = rightAt(home) + 20;
+  const camK = Math.round(
+    Math.max(peopleRight - (right - half) / z, homeRight + (half - left) / z),
+  );
+  desktopLock.kontakt = camK;
+  placeCard('c-kontakt', { w: OFFICE.x - CONTACT_GAP - leftAt(camK) });
+
+  measureHeights();
+  anchorAkut();
+}
+
 /** Platta 700–899: hero-texten börjar vid innehållsbredden (650 px). */
 export function applyTablet() {
   if (isMobile() || !isCompact()) return;
@@ -175,6 +230,13 @@ export function alignFordon() {
   placeCard('c-fordon', { x: Math.round(screenToWorldX(1553, left, baseZoom())) });
 }
 
+/* Desktop/laptop: personkortens slutläge (tre i rad under kontorets fönster) och
+   avståndet mellan Kontakt-kortet och kontoret (väggap 14 + skugga 16). */
+const PEOPLE_CARD_W = 168;
+const PEOPLE_CARD_GAP = 12;
+const PEOPLE_ROW_W = 3 * PEOPLE_CARD_W + 2 * PEOPLE_CARD_GAP;
+const CONTACT_GAP = 30;
+
 /**
  * Personkorten (.pcard) vid kontoret.
  * Mobil/platta: staplade nedifrån ovanför vägen. Desktop: tre i rad ovanpå
@@ -213,11 +275,9 @@ export function layoutPeople() {
 
   // kontaktkortet står till vänster om kontoret, med nederkanten strax ovanför vägen
   const ROAD_Y = 1330;
-  const ROAD_GAP = 14;
-  const SHADOW = 16;
-  const top = Math.round(ROAD_Y - ROAD_GAP - SHADOW - contact.offsetHeight);
+  const top = Math.round(ROAD_Y - CONTACT_GAP - contact.offsetHeight);
   placeCard('c-kontakt', {
-    x: Math.round(X - (ROAD_GAP + SHADOW) - contact.offsetWidth),
+    x: Math.round(X - CONTACT_GAP - contact.offsetWidth),
     y: top,
   });
   cards.forEach((card) => {
@@ -231,13 +291,11 @@ export function layoutPeople() {
   }
 
   // slutläge: smala kort i rad under kontorets fönster (de vidgas vid inzoomning)
-  const CARD_W = 168;
-  const CARD_GAP = 12;
-  const startX = OFFICE.roadX - (3 * CARD_W + 2 * CARD_GAP) / 2;
+  const startX = OFFICE.roadX - PEOPLE_ROW_W / 2;
   cards.forEach((card, i) => {
     card.style.top = top + 400 + 'px';
-    card.style.width = CARD_W + 'px';
-    card.style.left = startX + i * (CARD_W + CARD_GAP) + 'px';
+    card.style.width = PEOPLE_CARD_W + 'px';
+    card.style.left = startX + i * (PEOPLE_CARD_W + PEOPLE_CARD_GAP) + 'px';
   });
   return officeMoved;
 }

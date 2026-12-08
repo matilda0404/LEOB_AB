@@ -20,7 +20,7 @@ import {
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
 import { CHOICES } from './signs.js';
-import { CARDS } from './layout.js';
+import { CARDS, desktopLock } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { officeView } from './office.js';
@@ -99,7 +99,7 @@ function lockPositions() {
     };
   }
   if (!isDesktop()) return { home, fordon: 1553, tjanster: 4016, kontakt: 4100 };
-  return { home, fordon: 1553, tjanster: 4016, kontakt: 4016 };
+  return { home, fordon: 1553, tjanster: 4016, kontakt: desktopLock.kontakt };
 }
 
 /** Vilken låsning som gäller vid respektive korsning. */

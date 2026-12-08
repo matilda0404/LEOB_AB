@@ -9,7 +9,6 @@ import {
   baseZoom,
   homeCamX,
   isCompact,
-  isDesktop,
   isLaptop,
   isMobile,
   screenToWorldX,
@@ -168,9 +167,8 @@ export function createSigns(onChoose) {
   }
 }
 
-/** Under 1200 px: högerpilarna (Tjänster, Kontakta nu) slutar vid innehållets högerkant. */
+/** Högerpilarna (Tjänster, Kontakta nu) slutar vid innehållets högerkant. */
 export function alignSigns() {
-  if (isDesktop()) return;
   const right = contentRight();
   if (right == null) return;
   const z = baseZoom();

@@ -76,17 +76,24 @@ export const WORLD_H = 6700 + STRETCH_Y + FORDON_STRETCH_Y;
 export const ROAD_W = IS_MOBILE ? 70 : 92;
 export const VEHICLE_SCALE = ROAD_W / 92;
 
+/*
+ * Desktop: innehållsbredden (1100 px, se responsive.css) ska rymma minst lika mycket
+ * värld som laptopens 850 px vid zoom 0,7 – annars får Hem (kort, väg och skylt) och
+ * Kontakt (kort, kontor och personkort) inte plats mellan innehållets kanter.
+ */
+const DESKTOP_MAX_ZOOM = (0.7 * 1100) / 850;
+
 /**
  * Grundzoom för aktuell fönsterstorlek.
  * Mobil/platta: hela innehållsbredden (~867 världs-px) ska få plats.
- * Laptop: fast 0,7. Desktop: skalar med bredd/höjd inom 0,7–1,4.
+ * Laptop: fast 0,7. Desktop: skalar med bredd/höjd inom 0,7–DESKTOP_MAX_ZOOM (≈0,91).
  */
 export function baseZoom() {
   const vw = innerWidth;
   const vh = innerHeight;
   if (isCompact()) return Math.max(0.4, Math.min(0.8, vw / 867, (vh - HEADER_H) / 1150));
   if (!isDesktop()) return 0.7;
-  return Math.max(0.7, Math.min(1.4, vw / 1810, (vh - HEADER_H) / 760));
+  return Math.max(0.7, Math.min(DESKTOP_MAX_ZOOM, vw / 1810, (vh - HEADER_H) / 760));
 }
 
 /**

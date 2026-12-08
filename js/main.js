@@ -13,6 +13,7 @@ import { CHOICES, signButtons, createSigns, alignSigns, snapSigns } from './sign
 import {
   positionCards,
   applyLaptop,
+  applyDesktop,
   applyTablet,
   applyOm,
   centerOm,
@@ -56,6 +57,7 @@ function relayoutPeople() {
 applyZ();
 positionCards();
 applyLaptop();
+applyDesktop();
 applyTablet();
 applyOm();
 relayoutPeople();
@@ -452,6 +454,7 @@ function layoutAfterResize() {
   holdContentEdges();
   applyZ();
   applyLaptop();
+  applyDesktop();
   applyTablet();
   applyOm();
   alignFordon();
@@ -463,7 +466,7 @@ function layoutAfterResize() {
   releaseContentEdges();
 }
 
-addEventListener('resize', () => {
+function onResize() {
   if (!resizeFrame) resizeFrame = requestAnimationFrame(layoutAfterResize);
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
@@ -481,7 +484,19 @@ addEventListener('resize', () => {
       redrawAll();
     }
   }, 120);
-});
+}
+
+addEventListener('resize', onResize);
+
+/*
+ * Innehållets kanter (sidhuvudets padding) kan ändras först efter resize-händelsen, när
+ * mediafrågorna utvärderats om – då görs samma layout om. Första anropet (vid observe) hoppas över.
+ */
+let headerObserved = false;
+new ResizeObserver(() => {
+  if (headerObserved) onResize();
+  headerObserved = true;
+}).observe(document.querySelector('header.top'));
 
 viewport(); // sätter state.compact och startzoom innan första stoppet visas
 
