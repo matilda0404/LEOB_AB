@@ -783,6 +783,12 @@ body.ofz2 .ofline {
   border-radius: 8px;
 }
 
+/* Skylt till sidan man redan är på (.here sätts av JS) – syns ändå om den är ett val just nu */
+.sign.here:not(.choose) {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Skylten som ska väljas lyser upp två gånger */
 .sign.choose .plate path:first-child {
   animation: glow 2.8s ease-in-out 2;

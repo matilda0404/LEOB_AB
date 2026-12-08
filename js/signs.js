@@ -30,10 +30,12 @@ const DEFAULT_POLE = 98;
  *   at     – stolpens fot i världen (justeras av placeringsfunktionerna)
  *   segs   – körsegment från rondellens arm `arm` till målet
  *   end    – [väg, sträcka] där bilen hamnar
+ *   target – stoppet skylten leder till (skylten döljs när man redan är på den sidan)
  * Under körning läggs till: rect, postX, width, height, baseY.
  */
 export const CHOICES = {
   K: {
+    target: 'kontakt',
     node: 'RB1',
     label: 'Kontakta nu',
     dir: 'right',
@@ -43,6 +45,7 @@ export const CHOICES = {
     end: () => ['K', MARKS.kontakt],
   },
   R2F: {
+    target: 'fordon',
     node: 'RB2',
     label: 'Fordon',
     dir: 'left',
@@ -52,6 +55,7 @@ export const CHOICES = {
     end: () => ['F', MARKS.fordon],
   },
   R2T: {
+    target: 'akut',
     node: 'RB2',
     label: 'Tjänster',
     dir: 'right',
@@ -61,6 +65,7 @@ export const CHOICES = {
     end: () => ['T', MARKS.akut],
   },
   R3S: {
+    target: 'hem',
     node: 'RB3',
     label: 'Hem',
     dir: 'left',
@@ -70,6 +75,7 @@ export const CHOICES = {
     end: () => ['ring', routes.ring.length],
   },
   R3T: {
+    target: 'akut',
     node: 'RB3',
     label: 'Tjänster',
     dir: 'right',
@@ -83,6 +89,7 @@ export const CHOICES = {
     end: () => ['T', MARKS.akut],
   },
   J4F: {
+    target: 'fordon',
     node: 'J4',
     label: 'Fordon',
     dir: 'left',

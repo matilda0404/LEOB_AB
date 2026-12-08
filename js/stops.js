@@ -4,6 +4,7 @@
  */
 import { $, $$ } from './util.js';
 import { playSceneOnce } from './scene.js';
+import { CHOICES, signButtons } from './signs.js';
 
 /**
  * Stoppens namn: `name` läses upp ("Du är vid: …"), `map` är den kortare etiketten
@@ -40,6 +41,32 @@ const status = $('#stopStatus');
 const cardBelongsTo = (card, stopId) =>
   card.dataset.stop === stopId || (card.dataset.lit || '').split(' ').includes(stopId);
 
+/** Menyvalets stopp (data-sec) som stoppet hör till, t.ex. akut → [akut, tjanster]. */
+const pageOf = (stopId) =>
+  (
+    menuLinks.find((link) => (link.dataset.sec || '').split(' ').includes(stopId))?.dataset.sec ||
+    ''
+  )
+    .split(' ')
+    .filter(Boolean);
+
+/**
+ * Skyltar som leder till sidan man redan är på döljs (klass .here). Uppdateras bara vid
+ * ett stopp, så skyltarna inte blinkar till under körning.
+ */
+function hideSignsToCurrentPage(stopId) {
+  const page = pageOf(stopId);
+  for (const key in CHOICES) {
+    const el = signButtons[key];
+    if (!el) continue;
+    const here = page.includes(CHOICES[key].target);
+    el.classList.toggle('here', here);
+    el.toggleAttribute('aria-hidden', here);
+    if (here) el.tabIndex = -1;
+    else el.removeAttribute('tabindex');
+  }
+}
+
 /** Anropas när bilen kommer till ett nytt stopp (eller lämnar alla, stop = null). */
 export function onStop(stop) {
   cards.forEach((card) => {
@@ -52,6 +79,7 @@ export function onStop(stop) {
     else link.removeAttribute('aria-current');
   });
   if (stop) {
+    hideSignsToCurrentPage(stop.id);
     // samma text igen (t.ex. efter en körning tillbaka) läses inte upp på nytt
     const text = `Du är vid: ${STOP_NAMES[stop.id].name}`;
     if (status && status.textContent !== text) status.textContent = text;
