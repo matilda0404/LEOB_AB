@@ -284,6 +284,16 @@
     display: inline;
   }
 
+  /* slogan på två rader: eget block så att dess tätare radavstånd gäller (inline ärver styckets) */
+  .slogan {
+    display: block;
+    margin-bottom: 0.35em;
+  }
+
+  .slogan + br {
+    display: none;
+  }
+
   .hemtxt {
     display: inline-block;
     max-width: 10.5em;
