@@ -791,6 +791,15 @@ body.ofz2 .ofline {
   border-radius: 8px;
 }
 
+/* Skyltstolparna ligger i vägarnas SVG (under asfalten) och följer skyltens synlighet */
+.pole {
+  transition: opacity 0.35s;
+}
+
+.pole.here:not(.choose) {
+  opacity: 0;
+}
+
 /* Skylt till sidan man redan är på (.here sätts av JS) – syns ändå om den är ett val just nu */
 .sign.here:not(.choose) {
   opacity: 0;

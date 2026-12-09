@@ -5,7 +5,7 @@
 import { $, $$ } from './util.js';
 import { HEADER_H, isCompact } from './config.js';
 import { playSceneOnce } from './scene.js';
-import { CHOICES, signButtons } from './signs.js';
+import { CHOICES, signButtons, setSignClass } from './signs.js';
 
 /** Stoppens namn: läses upp för skärmläsare ("Du är vid: …"). */
 export const STOP_NAMES = {
@@ -55,7 +55,7 @@ function hideSignsToCurrentPage(stopId) {
     const el = signButtons[key];
     if (!el) continue;
     const here = page.includes(CHOICES[key].target);
-    el.classList.toggle('here', here);
+    setSignClass(key, 'here', here);
     el.toggleAttribute('aria-hidden', here);
     if (here) el.tabIndex = -1;
     else el.removeAttribute('tabindex');

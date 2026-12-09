@@ -9,7 +9,15 @@ import { REDUCE_MOTION } from './config.js';
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state } from './state.js';
 import { routes, MARKS, arcRoute, fullSegment, stopAt } from './routes.js';
-import { CHOICES, signButtons, createSigns, alignSigns, snapSigns } from './signs.js';
+import {
+  CHOICES,
+  signButtons,
+  createSigns,
+  alignSigns,
+  snapSigns,
+  syncPoles,
+  setSignClass,
+} from './signs.js';
 import {
   positionCards,
   applyLaptop,
@@ -323,8 +331,7 @@ function updateLabels(p) {
   const node = nodeNow();
   if (node !== lastNode) {
     lastNode = node;
-    for (const key in CHOICES)
-      signButtons[key].classList.toggle('choose', CHOICES[key].node === node);
+    for (const key in CHOICES) setSignClass(key, 'choose', CHOICES[key].node === node);
   }
 
   // pratbubblan följer bilen medan den visas (och placeras en sista gång när den döljs)
@@ -448,6 +455,7 @@ function layoutAfterResize() {
   alignSigns();
   alignMobile();
   alignHomeButton();
+  syncPoles();
   // korthöjderna mäts efter att bredderna ovan satts
   centerOm();
   relayoutPeople();

@@ -14,7 +14,7 @@ import {
   screenToWorldX,
 } from './config.js';
 import { COLOR } from './colors.js';
-import { $, $$, byId, contentLeft, contentRight } from './util.js';
+import { $, $$, SVG_NS, byId, contentLeft, contentRight } from './util.js';
 import { routes, ROUNDABOUTS, RING_R, MARKS, arcRoute, fullSegment } from './routes.js';
 import { ROAD_TYPE, cachedGeometry } from './roads.js';
 
@@ -138,9 +138,7 @@ function signSvg(key, label, dir, pole = DEFAULT_POLE) {
   return {
     width: viewW * SIGN_SCALE,
     postX: postX * SIGN_SCALE,
-    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}" aria-hidden="true" focusable="false"><defs><linearGradient id="pg-${key}" x1="0" x2="1"><stop offset="0" stop-color="#8c959a"/><stop offset=".5" stop-color="#e3e7e9"/><stop offset="1" stop-color="#7a8388"/></linearGradient></defs>
-  <rect x="${postX - 5}" y="88" width="10" height="${pole}" fill="url(#pg-${key})"/>
-  <g class="plate"><path d="${plate}" fill="#2a5fb4"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="4"/>
+    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}" aria-hidden="true" focusable="false">  <g class="plate"><path d="${plate}" fill="#2a5fb4"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="4"/>
   <text x="${postX}" y="${54 + fontSize * 0.35}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="600" font-size="${fontSize}" fill="${COLOR.heading}" letter-spacing=".5">${text}</text></g></svg>`,
   };
 }
@@ -331,4 +329,43 @@ export function snapSigns() {
   }
   topAlign(['R3S', 'R3T']);
   if (isMobile()) topAlign(['R2F', 'R2T']);
+  syncPoles();
+}
+
+/*
+ * Stolparna ritas i vägarnas SVG, under asfalten, så att vägen alltid ligger ovanpå dem och
+ * skylten ser ut att stå vid vägkanten. Plattan (knappen) ligger kvar ovanpå allt.
+ */
+const POLE_W = 10 * SIGN_SCALE;
+const POLE_SINK = 14; // stolpen fortsätter en bit in under vägkanten
+
+/** Ritar om alla stolpar efter skyltarnas aktuella lägen (efter varje omritning/placering). */
+export function syncPoles() {
+  const svg = byId('roadSvg');
+  if (!svg) return;
+  let group = svg.querySelector('#signPoles');
+  if (!group) {
+    group = document.createElementNS(SVG_NS, 'g');
+    group.id = 'signPoles';
+    // direkt efter bakgrunden, före vägarna
+    svg.insertBefore(group, svg.firstElementChild ? svg.firstElementChild.nextSibling : null);
+  }
+  let html =
+    '<defs><linearGradient id="poleGrad" x1="0" x2="1"><stop offset="0" stop-color="#8c959a"/><stop offset=".5" stop-color="#e3e7e9"/><stop offset="1" stop-color="#7a8388"/></linearGradient></defs>';
+  for (const key in CHOICES) {
+    const c = CHOICES[key];
+    const el = signButtons[key];
+    if (!c.rect || !el) continue;
+    const x = c.rect.x + c.postX - POLE_W / 2;
+    const top = c.rect.y + PLATE_H * SIGN_SCALE - 2;
+    const cls = ['pole', ...['here', 'choose'].filter((name) => el.classList.contains(name))];
+    html += `<rect id="pole-${key}" class="${cls.join(' ')}" x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${POLE_W}" height="${(c.at[1] + POLE_SINK - top).toFixed(1)}" fill="url(#poleGrad)"/>`;
+  }
+  group.innerHTML = html;
+}
+
+/** Sätter/tar bort en tillståndsklass (here, choose) på både skylten och dess stolpe. */
+export function setSignClass(key, name, on) {
+  signButtons[key]?.classList.toggle(name, on);
+  document.getElementById('pole-' + key)?.classList.toggle(name, on);
 }
