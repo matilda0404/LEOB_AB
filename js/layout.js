@@ -301,6 +301,27 @@ export function layoutPeople() {
 }
 
 /** Mobil: kort och skyltar på vänster sida linjerar mot innehållets vänsterkant (358 px-bredden). */
+/**
+ * Mobil: hjälteblocket flyttas upp (och kameran med, se camera.js) tills "Scrolla för att köra"
+ * har överkant i höjd med skylten "Kontakta nu" – rondellen hamnar då längre ned under knappen.
+ */
+export const mobileHome = { shift: 0 };
+
+export function alignHomeButton() {
+  if (!isMobile()) return;
+  const card = byId('c-hem');
+  const tip = card && card.querySelector('.tip');
+  const k = CHOICES.K && CHOICES.K.rect;
+  if (!tip || !k) return;
+  // grundläge: 32 px luft under menyn i stället för att ligga tryckt mot den
+  const baseY = Y(700) + Math.round(32 / baseZoom());
+  let top = 0;
+  for (let el = tip; el && el !== card; el = el.offsetParent) top += el.offsetTop;
+  const plateTop = k.y + 18 * SIGN_SCALE; // skyltplattan börjar 18 enheter ned i skyltens SVG
+  mobileHome.shift = Math.max(0, Math.round(baseY + top - plateTop));
+  placeCard('c-hem', { y: baseY - mobileHome.shift });
+}
+
 export function alignMobile() {
   if (!isMobile()) return;
   const left = contentLeft();
@@ -319,8 +340,6 @@ export function alignMobile() {
     if (!byId(id) || !CARDS[id]) return;
     placeCard(id, { x: alignX(camX) });
   });
-  // hjälteblocket får luft under menyn (32 px på skärmen) i stället för att ligga tryckt mot den
-  placeCard('c-hem', { y: Y(700) + Math.round(32 / z) });
 
   // olyckskortet går ut till menyns högerkant; tjänstekortet slutar före vägen (x=4300)
   const rightWorld = screenToWorldX(MOBILE_TJANSTER_X, contentRight() ?? innerWidth - 16, z);

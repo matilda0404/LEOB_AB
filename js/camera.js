@@ -20,7 +20,7 @@ import {
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
 import { CHOICES } from './signs.js';
-import { CARDS, desktopLock } from './layout.js';
+import { CARDS, desktopLock, mobileHome } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { officeView } from './office.js';
@@ -68,7 +68,10 @@ function focusRects() {
     case 'hem': {
       if (state.route === 'B') return null;
       const [hx, , hw, hh] = CARDS['c-hem'];
-      return [isMobile() ? rect(hx, 1100, hw, hh) : card('c-hem'), CHOICES.K.rect];
+      return [
+        isMobile() ? rect(hx, 1100 - mobileHome.shift, hw, hh) : card('c-hem'),
+        CHOICES.K.rect,
+      ];
     }
     case 'akut':
       return state.compact

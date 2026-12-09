@@ -21,6 +21,7 @@ import {
   applyZ,
   alignFordon,
   alignMobile,
+  alignHomeButton,
   measureCards,
   CARDS,
 } from './layout.js';
@@ -75,7 +76,8 @@ alignSigns();
 alignMobile();
 
 initWorldSize();
-snapSigns(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
+snapSigns();
+alignHomeButton(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
 
 /* ================= Karta och kontor ================= */
 
@@ -398,6 +400,7 @@ function redrawAll() {
   makeMap();
   renderParking();
   snapSigns();
+  alignHomeButton();
   if (state.officeOpen) layoutOfficeZoom(); // linjerna till personkorten ritades om
 }
 
@@ -406,6 +409,7 @@ measureCards();
 renderCar();
 drawWorld();
 snapSigns();
+alignHomeButton();
 state.worldDrawn = true;
 renderParking();
 makeMap();
@@ -443,6 +447,7 @@ function layoutAfterResize() {
   alignFordon();
   alignSigns();
   alignMobile();
+  alignHomeButton();
   // korthöjderna mäts efter att bredderna ovan satts
   centerOm();
   relayoutPeople();
