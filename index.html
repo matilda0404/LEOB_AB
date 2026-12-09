@@ -69,35 +69,65 @@
       href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,800;1,600&family=Barlow+Condensed:wght@700;800&family=EB+Garamond:wght@400&display=swap"
       rel="stylesheet"
     />
+    <!-- Versionsstämplar (?v=…) och import map skrivs av `npm run stamp` – redigera inte för hand.
+         De gör att webbläsaren aldrig blandar cachade gamla filer med nya. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "./js/camera.js": "./js/camera.js?v=b60cd2fb1a",
+          "./js/car.js": "./js/car.js?v=99a6c1895b",
+          "./js/colors.js": "./js/colors.js?v=407b07973d",
+          "./js/config.js": "./js/config.js?v=d32aac56d1",
+          "./js/driving.js": "./js/driving.js?v=40fc538fc7",
+          "./js/geometry.js": "./js/geometry.js?v=c447a0fabc",
+          "./js/layout.js": "./js/layout.js?v=85d955c65f",
+          "./js/main.js": "./js/main.js?v=bb4001d338",
+          "./js/map.js": "./js/map.js?v=03300a027a",
+          "./js/menu.js": "./js/menu.js?v=f12f75e3bb",
+          "./js/office.js": "./js/office.js?v=a2b479f3c6",
+          "./js/parking.js": "./js/parking.js?v=e5527e1f7b",
+          "./js/parkingLot.js": "./js/parkingLot.js?v=18446389ab",
+          "./js/roads.js": "./js/roads.js?v=9f01a358bb",
+          "./js/routes.js": "./js/routes.js?v=b54bb739f3",
+          "./js/scene.js": "./js/scene.js?v=0aa23d991b",
+          "./js/signs.js": "./js/signs.js?v=635f5a8cf7",
+          "./js/state.js": "./js/state.js?v=0ec6a65c22",
+          "./js/stops.js": "./js/stops.js?v=f4f8239c43",
+          "./js/util.js": "./js/util.js?v=9f641d9335",
+          "./js/vehicles.js": "./js/vehicles.js?v=034dc2e724",
+          "./js/world.js": "./js/world.js?v=4c8dd2a0c9"
+        }
+      }
+    </script>
     <!-- Alla JS-moduler hämtas parallellt direkt i stället för nivå för nivå via import.
          Håll listan i synk med js/ (main.js och allt den importerar). -->
-    <link rel="modulepreload" href="js/main.js" />
-    <link rel="modulepreload" href="js/config.js" />
-    <link rel="modulepreload" href="js/util.js" />
-    <link rel="modulepreload" href="js/state.js" />
-    <link rel="modulepreload" href="js/routes.js" />
-    <link rel="modulepreload" href="js/signs.js" />
-    <link rel="modulepreload" href="js/layout.js" />
-    <link rel="modulepreload" href="js/parkingLot.js" />
-    <link rel="modulepreload" href="js/world.js" />
-    <link rel="modulepreload" href="js/scene.js" />
-    <link rel="modulepreload" href="js/car.js" />
-    <link rel="modulepreload" href="js/camera.js" />
-    <link rel="modulepreload" href="js/stops.js" />
-    <link rel="modulepreload" href="js/driving.js" />
-    <link rel="modulepreload" href="js/parking.js" />
-    <link rel="modulepreload" href="js/office.js" />
-    <link rel="modulepreload" href="js/map.js" />
-    <link rel="modulepreload" href="js/menu.js" />
-    <link rel="modulepreload" href="js/geometry.js" />
-    <link rel="modulepreload" href="js/colors.js" />
-    <link rel="modulepreload" href="js/roads.js" />
-    <link rel="modulepreload" href="js/vehicles.js" />
-    <link rel="stylesheet" href="css/tokens.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/layout.css" />
-    <link rel="stylesheet" href="css/components.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="modulepreload" href="js/main.js?v=bb4001d338" />
+    <link rel="modulepreload" href="js/config.js?v=d32aac56d1" />
+    <link rel="modulepreload" href="js/util.js?v=9f641d9335" />
+    <link rel="modulepreload" href="js/state.js?v=0ec6a65c22" />
+    <link rel="modulepreload" href="js/routes.js?v=b54bb739f3" />
+    <link rel="modulepreload" href="js/signs.js?v=635f5a8cf7" />
+    <link rel="modulepreload" href="js/layout.js?v=85d955c65f" />
+    <link rel="modulepreload" href="js/parkingLot.js?v=18446389ab" />
+    <link rel="modulepreload" href="js/world.js?v=4c8dd2a0c9" />
+    <link rel="modulepreload" href="js/scene.js?v=0aa23d991b" />
+    <link rel="modulepreload" href="js/car.js?v=99a6c1895b" />
+    <link rel="modulepreload" href="js/camera.js?v=b60cd2fb1a" />
+    <link rel="modulepreload" href="js/stops.js?v=f4f8239c43" />
+    <link rel="modulepreload" href="js/driving.js?v=40fc538fc7" />
+    <link rel="modulepreload" href="js/parking.js?v=e5527e1f7b" />
+    <link rel="modulepreload" href="js/office.js?v=a2b479f3c6" />
+    <link rel="modulepreload" href="js/map.js?v=03300a027a" />
+    <link rel="modulepreload" href="js/menu.js?v=f12f75e3bb" />
+    <link rel="modulepreload" href="js/geometry.js?v=c447a0fabc" />
+    <link rel="modulepreload" href="js/colors.js?v=407b07973d" />
+    <link rel="modulepreload" href="js/roads.js?v=9f01a358bb" />
+    <link rel="modulepreload" href="js/vehicles.js?v=034dc2e724" />
+    <link rel="stylesheet" href="css/tokens.css?v=fc0b828b0e" />
+    <link rel="stylesheet" href="css/base.css?v=3482586eb2" />
+    <link rel="stylesheet" href="css/layout.css?v=b0f94b7217" />
+    <link rel="stylesheet" href="css/components.css?v=0940b24353" />
+    <link rel="stylesheet" href="css/responsive.css?v=2ea36c8af0" />
     <!-- utan JS visas kartan direkt (annars döljs den tills JS placerat allt, se layout.css) -->
     <noscript>
       <style>
@@ -700,6 +730,6 @@
     <!-- Meddelar skärmläsare vilket stopp bilen kommit fram till (fylls av JS) -->
     <p id="stopStatus" class="sr" role="status"></p>
 
-    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/main.js?v=bb4001d338"></script>
   </body>
 </html>

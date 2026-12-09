@@ -60,6 +60,7 @@ Inga ramverk och inga onödiga beroenden. Lägg bara till ett beroende efter avs
 - **En deklaration/sats per rad** – i JS (`const a = 1;` på egen rad) och i CSS (en egenskap per rad).
 - **Kommentarer på svenska**, korta, där logiken inte är självklar (förklara _varför_, t.ex. `/* mobil: bildtext under bilden */`).
 - **ES-moduler** (`import`/`export`, `<script type="module">`). Inga globala variabler.
+- **Versionsstämplar:** `index.html` laddar css/js med `?v=<hash>` och en import map, så att webbläsarens cache aldrig blandar gamla och nya filer. Kör `npm run stamp` efter varje ändring i `css/` eller `js/` (`npm run lint` failar annars).
 - **Ny modul i `js/`** kräver en `<link rel="modulepreload" href="js/<fil>.js" />`-rad i `index.html` (och en borttagen modul att raden tas bort), annars laddas modulen sent i en kedja. `tests/modulepreload.spec.js` kontrollerar att listan stämmer med filerna i `js/`.
 - **Beskrivande namn** på engelska eller svenska, konsekvent inom en fil. `const` före `let`, aldrig `var`.
 - **Behåll id, klasser och `data-*`** som andra delar är beroende av (`#car`, `#world`, `data-stop`, `data-go` …).
@@ -120,6 +121,7 @@ npm test                 # Playwright: 6 bredder × Chromium/Firefox/WebKit
 npm run test:chromium    # snabbare körning i bara Chromium
 npm run lint             # ESLint (js/) + Stylelint (css/) + Prettier-kontroll
 npm run format           # Prettier skriver om alla filer
+npm run stamp            # versionsstämplar css/js i index.html – kör efter varje ändring i css/ eller js/
 ```
 
 Testerna i `tests/responsive.spec.js` kontrollerar för varje bredd att sidan laddar utan `pageerror`, att `body` inte har horisontellt överflöde, att header och logotyp syns, att scroll flyttar bilen (`#car` byter `transform`) och att hamburgarmenyn fungerar under 700 px. `tests/modulepreload.spec.js` kontrollerar att `index.html` förladdar exakt modulerna i `js/`.
