@@ -487,6 +487,12 @@ function onResize() {
 }
 
 addEventListener('resize', onResize);
+// Safari (iOS) kan mäta sidhuvudet innan sidan laddat klart: gör layouten igen när allt laddats
+addEventListener('load', onResize);
+addEventListener('pageshow', (e) => {
+  if (e.persisted) onResize();
+});
+document.fonts?.ready.then(onResize);
 
 /*
  * Innehållets kanter (sidhuvudets padding) kan ändras först efter resize-händelsen, när
