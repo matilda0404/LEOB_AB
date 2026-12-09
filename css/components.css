@@ -326,10 +326,18 @@ body.ofz2 #ofBack {
 .plogos {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px 14px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* logotyperna har frizonen inbyggd i filen (partnerns riktlinjer), därför inget extra avstånd */
+.plogos img {
+  display: block;
+  width: auto;
+  height: 2.4em;
 }
 
 .plogos li {
