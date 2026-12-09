@@ -126,6 +126,11 @@
     padding: 0 calc((100vw - 650px) / 2);
   }
 
+  /* minikartan linjerar med menyknappen i innehållets högerkant */
+  #minimap {
+    right: calc((100vw - 650px) / 2);
+  }
+
   header.top .brand img {
     height: 22px;
   }
@@ -144,6 +149,11 @@
   /* Fast innehållsbredd 358 px */
   header.top {
     padding: 0 max(16px, calc((100vw - 358px) / 2));
+  }
+
+  /* minikartan linjerar med menyknappen i innehållets högerkant */
+  #minimap {
+    right: max(16px, calc((100vw - 358px) / 2));
   }
 
   header.top .brand img {
