@@ -94,7 +94,7 @@ export const CHOICES = {
     label: 'Fordon',
     dir: 'left',
     pole: DEFAULT_POLE,
-    at: IS_MOBILE ? [3850, 6050] : [3580, 5250],
+    at: IS_MOBILE ? [3850, 4910] : [3580, 5250],
     segs: () => [
       fullSegment('j4r'),
       fullSegment(arcRoute('RB2', 'S', 'W')),

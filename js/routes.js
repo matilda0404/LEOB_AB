@@ -59,10 +59,10 @@ if (IS_MOBILE) {
   PATHS.B =
     'M2600,1610 L2600,1900 C2600,2200 2170,2150 2170,2450 L2170,2980 C2170,3260 2860,3200 2860,3480 L2860,3990 C2860,4250 2520,4200 2520,4450 L2520,3790';
   PATHS.F = PATHS.F.replace('M2390,4000 C2120,4000', 'M2310,4000 C2080,4000');
-  /* Tjänster: kortare vågrät bit med olyckan, sedan lång raksträcka nedåt */
+  /* Tjänster: kortare vågrät bit med olyckan, sedan nedåt förbi Tjänster-kortet och svänger direkt efter det */
   PATHS.T =
-    'M2730,4000 L4000,4000 C4250,4000 4300,4100 4300,4300 L4300,5850 C4300,6050 4200,6100 4000,6100 L3700,6100';
-  PATHS.j4r = 'M3700,6100 C3200,6100 2520,5900 2520,5600 L2520,4210';
+    'M2730,4000 L4000,4000 C4250,4000 4300,4100 4300,4300 L4300,4710 C4300,4910 4200,4960 4000,4960 L3700,4960';
+  PATHS.j4r = 'M3700,4960 C3200,4960 2520,4760 2520,4460 L2520,4210';
 
   /* Sträck ut alla y-koordinater (B:s nya punkter under 3500 är redan i mobilkoordinater, utom slutet 3790) */
   for (const key in PATHS) {
@@ -77,7 +77,7 @@ if (IS_MOBILE) {
   PATHS.ring = PATHS.ring.replace('M1343,', 'M1490,');
   const y3 = ROUNDABOUTS.RB3.y;
   const y2 = ROUNDABOUTS.RB2.y;
-  PATHS.r3t = `M1910,${y3} L2200,${y3} C2330,${y3} 2400,${y3 - 90} 2400,${y3 - 240} L2400,6850 C2400,6550 2780,6500 2780,6200 L2780,5350 C2780,5050 2900,${y2} 3150,${y2} L3440,${y2}`;
+  PATHS.r3t = `M1910,${y3} L2200,${y3} C2330,${y3} 2400,${y3 - 90} 2400,${y3 - 240} L2400,7300 C2400,7000 2780,6950 2780,6700 L2780,5350 C2780,5050 2900,${y2} 3150,${y2} L3440,${y2}`;
 }
 
 /** Uppmätta banor (LUT) per väg. Fylls även på med bågar och parkeringsbanor under körning. */
