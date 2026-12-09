@@ -227,12 +227,21 @@ function bridgeSvg() {
   // avsmalnande brobana så att bron smälter in i vägen i båda ändar (t: 0 i ändarna → 1)
   const taper = Math.max(2, Math.round(90 / step));
   const taperAt = (i) => smoothstep(Math.min(1, Math.min(i - i0, i1 - i) / taper));
-  const pieces = (fn) => {
+  /*
+   * Bitarna längs bron. shift(t) förskjuter en bit genom att flytta dess koordinater
+   * i stället för med ett transform-attribut: varje transform blir en egen nod i
+   * webbläsarens egenskapsträd, och hundratals sådana gjorde varje bildruta dyr.
+   */
+  const pieces = (fn, shift = () => [0, 0]) => {
     let o = '';
     for (let i = i0; i < i1; i++) {
       const t = taperAt(i + 0.5);
       const j = Math.min(i1, i + 2);
-      o += fn(`M${f2(P[i * 2])},${f2(P[i * 2 + 1])}L${f2(P[j * 2])},${f2(P[j * 2 + 1])}`, t);
+      const [sx, sy] = shift(t);
+      o += fn(
+        `M${f2(P[i * 2] + sx)},${f2(P[i * 2 + 1] + sy)}L${f2(P[j * 2] + sx)},${f2(P[j * 2 + 1] + sy)}`,
+        t,
+      );
     }
     return o;
   };
@@ -242,7 +251,13 @@ function bridgeSvg() {
     ${piers}`;
   // brobanans sida i sex lager (ger tjocklek)
   for (let k = 6; k >= 1; k--) {
-    bridge += `<g>${pieces((d, t) => (t < 0.02 ? '' : `<path d="${d}" stroke="${k > 3 ? '#4e565b' : '#6a7378'}" stroke-width="${f2(deckW + 50 * t)}" transform="translate(${f2(k * 2 * t)},${f2(k * 3 * t)})"/>`))}</g>`;
+    const color = k > 3 ? '#4e565b' : '#6a7378';
+    const layer = pieces(
+      (d, t) =>
+        t < 0.02 ? '' : `<path d="${d}" stroke="${color}" stroke-width="${f2(deckW + 50 * t)}"/>`,
+      (t) => [k * 2 * t, k * 3 * t],
+    );
+    bridge += `<g>${layer}</g>`;
   }
   bridge += `<g>${pieces((d, t) => `<path d="${d}" stroke="#5a2a20" stroke-width="${f2(deckW + 54 * t)}"/>`)}</g>
     ${strokePath(deckD, COLOR.asphalt, ROAD_W + 8, '', false)}`;

@@ -807,16 +807,38 @@ body.ofz2 .ofline {
   pointer-events: none;
 }
 
-/* Skylten som ska väljas lyser upp två gånger */
-.sign.choose .plate path:first-child {
+/*
+ * Skylten som ska väljas lyser upp två gånger. Glödkanten är en egen path (signs.js) som
+ * bara animerar opacity – det kan kompositorn sköta. Att animera stroke/stroke-width
+ * gav layout och ommålning av hela världslagret i varje bildruta. Kanten tänds och
+ * släcks tvärt vid 25 % och 75 %, som när stroke tidigare växlade mellan none och gul.
+ */
+.sign .glow {
+  opacity: 0;
+}
+
+.sign.choose .glow {
   animation: glow 2.8s ease-in-out 2;
 }
 
 @keyframes glow {
+  0%,
+  24.9% {
+    opacity: 0;
+  }
+
+  25%,
+  75% {
+    opacity: 0.9;
+  }
+
   50% {
-    stroke: var(--color-accent);
-    stroke-width: 5;
-    stroke-opacity: 0.8;
+    opacity: 0.8;
+  }
+
+  75.1%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -848,6 +870,9 @@ body.ofz2 .ofline {
   opacity: 0;
   transition: opacity 0.25s;
   pointer-events: none;
+
+  /* eget (litet) lager: föraren flyttas varje bildruta utan att världen målas om */
+  will-change: transform;
 }
 
 #driver.on {
@@ -1109,6 +1134,9 @@ body.map-open #minimap {
   left: 0;
   top: 0;
   max-width: none;
+
+  /* eget lager: kartbilden flyttas varje bildruta (map.js) – utan lager målades den om varje gång */
+  will-change: transform;
 }
 
 #minimap .tag {
@@ -1136,14 +1164,23 @@ body.map-open #minimap {
   width: 18px;
   height: 18px;
   margin: -9px 0 0 -9px;
+
+  /* eget lager: pilen vrids varje bildruta under körning */
+  will-change: transform;
 }
 
+/*
+ * Ringen växer och tonas ut med transform/opacity, som kompositorn sköter. En animerad
+ * box-shadow målade om minikartan i varje bildruta, även när inget annat rörde sig.
+ */
 #mmCar::before {
   content: '';
   position: absolute;
   inset: -6px;
   border-radius: 50%;
-  animation: pin 1.6s infinite;
+  box-shadow: 0 0 0 3px rgba(255, 234, 0, 0.6);
+  opacity: 0;
+  animation: pin-ring 1.6s infinite;
 }
 
 #mmCar::after {
@@ -1153,6 +1190,24 @@ body.map-open #minimap {
   background: var(--color-accent);
   clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
   filter: drop-shadow(0 0 1px #000);
+}
+
+@keyframes pin-ring {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  8% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
 }
 
 @keyframes pin {
@@ -1347,7 +1402,7 @@ body.map-open #minimap {
 @media (prefers-reduced-motion: reduce) {
   /* Oändliga animationer (blinkljus, skyltglöd) stängs av helt */
   .beacon,
-  .sign.choose .plate path:first-child {
+  .sign.choose .glow {
     animation: none;
   }
 

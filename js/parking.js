@@ -203,10 +203,12 @@ function walkDriver(points) {
     driverEl.style.transform = `translate(${x}px,${y}px)`;
     driverEl.classList.add('on');
     const speed = REDUCE_MOTION ? 99999 : 0.16; // px/ms
-    let last = performance.now();
-    setTimeout(function step() {
-      const now = performance.now();
-      const dt = now - last;
+    let last = null;
+    // tiden räknas från första bildrutan, inte från start: annars hoppade föraren
+    // de 350 ms väntan × hastigheten (~56 px) i första steget
+    function step(now) {
+      // bildrutans tidsstämpel ger jämna steg; långa avbrott (bakgrundsflik) begränsas
+      const dt = last === null ? 0 : Math.min(now - last, 50);
       last = now;
       if (i >= points.length - 1) {
         driverEl.classList.remove('on');
@@ -230,7 +232,8 @@ function walkDriver(points) {
       driverEl.style.transform = `translate(${x}px,${y}px) rotate(${ang}deg)`;
       driverEl.classList.toggle('step', Math.floor(now / 180) % 2 === 0); // benen växlar var 180:e ms
       requestAnimationFrame(step);
-    }, 350);
+    }
+    setTimeout(() => requestAnimationFrame(step), 350);
   });
 }
 

@@ -1,19 +1,37 @@
 /*
  * Konstanter som beror på fönsterstorleken.
  * De beräknas EN gång vid sidladdning (precis som i originalet) – vägar, kort och
- * skyltar byggs utifrån dem. Kod som ska reagera på storleksändringar läser i
- * stället innerWidth direkt när den körs.
+ * skyltar byggs utifrån dem. Kod som ska reagera på storleksändringar anropar i
+ * stället brytpunktsfunktionerna / viewWidth() när den körs.
  */
+
+/*
+ * Fönstrets storlek, uppdaterad vid resize. Att läsa innerWidth/innerHeight efter att
+ * kartmotorns loop skrivit bilens stil tvingar fram en synkron stilberäkning (mätt: varje
+ * bildruta), så brytpunkterna och kameran läser de sparade värdena i stället. Lyssnaren
+ * registreras före alla andra (modulen har inga importer och laddas först), så värdena
+ * är aktuella när andra moduler reagerar på resize.
+ */
+const viewSize = { w: innerWidth, h: innerHeight };
+function refreshViewSize() {
+  viewSize.w = innerWidth;
+  viewSize.h = innerHeight;
+}
+// load/pageshow: Safari (iOS) kan ge andra mått innan sidan laddat klart (se main.js)
+for (const type of ['resize', 'load', 'pageshow']) addEventListener(type, refreshViewSize);
+/** Fönstrets bredd och höjd (px) utan att tvinga fram layout. */
+export const viewWidth = () => viewSize.w;
+export const viewHeight = () => viewSize.h;
 
 /*
  * Brytpunkter för aktuell fönsterbredd (läses vid varje anrop).
  * Mobil < 700, platta 700–899, laptop 900–1199, desktop >= 1200 – samma som i CSS.
  */
-export const isMobile = () => innerWidth < 700;
+export const isMobile = () => viewWidth() < 700;
 /** Mobil eller platta (< 900 px). */
-export const isCompact = () => innerWidth < 900;
-export const isLaptop = () => innerWidth >= 900 && innerWidth < 1200;
-export const isDesktop = () => innerWidth >= 1200;
+export const isCompact = () => viewWidth() < 900;
+export const isLaptop = () => viewWidth() >= 900 && viewWidth() < 1200;
+export const isDesktop = () => viewWidth() >= 1200;
 
 /** Mobil (<700 px) vid sidladdning. */
 export const IS_MOBILE = isMobile();
@@ -89,8 +107,8 @@ const DESKTOP_MAX_ZOOM = (0.7 * 1100) / 850;
  * Laptop: fast 0,7. Desktop: skalar med bredd/höjd inom 0,7–DESKTOP_MAX_ZOOM (≈0,91).
  */
 export function baseZoom() {
-  const vw = innerWidth;
-  const vh = innerHeight;
+  const vw = viewWidth();
+  const vh = viewHeight();
   if (isCompact()) return Math.max(0.4, Math.min(0.8, vw / 867, (vh - HEADER_H) / 1150));
   if (!isDesktop()) return 0.7;
   return Math.max(0.7, Math.min(DESKTOP_MAX_ZOOM, vw / 1810, (vh - HEADER_H) / 760));

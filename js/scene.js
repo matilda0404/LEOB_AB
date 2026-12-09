@@ -27,8 +27,9 @@ let played = false;
 export function initScene() {
   $('#truckG').innerHTML = VEHICLES.montage1.svg();
 
+  // koordinater direkt i cirklarna (inget transform per kon – färre noder att kompositera)
   const cone = (x, y) =>
-    `<g transform="translate(${x},${y})"><circle r="6.5" fill="#f07a1a"/><circle r="3.8" fill="#fff"/><circle r="1.8" fill="#f07a1a"/></g>`;
+    `<circle cx="${x}" cy="${y}" r="6.5" fill="#f07a1a"/><circle cx="${x}" cy="${y}" r="3.8" fill="#fff"/><circle cx="${x}" cy="${y}" r="1.8" fill="#f07a1a"/>`;
   let cones = '';
   [
     [704, 111],

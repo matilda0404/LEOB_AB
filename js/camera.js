@@ -16,6 +16,8 @@ import {
   isCompact,
   isDesktop,
   isMobile,
+  viewHeight,
+  viewWidth,
 } from './config.js';
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
@@ -30,8 +32,8 @@ const world = byId('world');
 
 /** Fönstrets mått, zoom och skärmpunkten (ax, ay) som kameran centrerar på (mitten under sidhuvudet). */
 export function viewport() {
-  const vw = innerWidth;
-  const vh = innerHeight;
+  const vw = viewWidth();
+  const vh = viewHeight();
   state.compact = isCompact();
   if (state.zoom == null) state.zoom = baseZoom();
   return { vw, vh, z: state.zoom, ax: vw / 2, ay: HEADER_H + (vh - HEADER_H) / 2, visH: vh };

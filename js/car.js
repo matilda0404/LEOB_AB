@@ -24,10 +24,17 @@ export function renderCar() {
   trailerEl.hidden = !state.hitched;
 }
 
-/** Vänder bilen gradvis mot önskad riktning (max 0,06 per bildruta). */
-export function stepHeading() {
+/**
+ * Vänder bilen gradvis mot önskad riktning: max 0,06 per bildruta à 60 fps. `dt` är tiden
+ * sedan förra steget i sådana bildrutor, så vändningen tar lika lång tid vid 120 Hz och
+ * när en bildruta tappas.
+ */
+export function stepHeading(dt = 1) {
   const diff = state.headingTarget - state.heading;
-  state.heading = REDUCE_MOTION ? state.headingTarget : state.heading + clamp(diff, -0.06, 0.06);
+  const maxStep = 0.06 * dt;
+  state.heading = REDUCE_MOTION
+    ? state.headingTarget
+    : state.heading + clamp(diff, -maxStep, maxStep);
 }
 
 /**
@@ -48,8 +55,11 @@ function pose(routeKey, s) {
   };
 }
 
-/** Placerar bil (och släp) enligt state.poseRoute/poseS. Returnerar bilens pose. */
-export function placeVehicle() {
+/**
+ * Placerar bil (och släp) enligt state.poseRoute/poseS. Returnerar bilens pose.
+ * `dt` (bildrutor à 60 fps) styr hur fort släpet hinner ikapp.
+ */
+export function placeVehicle(dt = 1) {
   const p = pose(state.poseRoute, state.poseS);
   const v = VEHICLES[state.driving];
   carEl.style.transform = `translate(${p.x - v.w / 2}px,${p.y - v.h / 2}px) rotate(${p.rot}deg) scale(${VEHICLE_SCALE})`;
@@ -60,7 +70,7 @@ export function placeVehicle() {
     if (!state.trailerPose || REDUCE_MOTION) {
       state.trailerPose = { x: q.x, y: q.y, rot: q.rot };
     } else {
-      const k = 0.22;
+      const k = 1 - Math.pow(1 - 0.22, dt); // 0,22 per bildruta à 60 fps
       const tp = state.trailerPose;
       tp.x += (q.x - tp.x) * k;
       tp.y += (q.y - tp.y) * k;

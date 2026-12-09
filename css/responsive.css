@@ -204,7 +204,9 @@
   }
 
   /* Menyn glider in från höger under sidhuvudet. Höjden anges i stället för bottom eftersom
-     sidhuvudets backdrop-filter gör det till referensram för fixed-positionerade barn. */
+     sidhuvudets backdrop-filter gör det till referensram för fixed-positionerade barn
+     (på pekskärmar saknas oskärpan, se layout.css – sidhuvudet ligger då i 0,0 och
+     menyn hamnar på samma ställe). */
   header.top nav .links {
     display: flex;
     position: fixed;

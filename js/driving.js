@@ -31,8 +31,12 @@ export function drive(segs, end, after) {
   // 0,7 px/ms, men minst 1,2 s och högst 8 s
   const duration = REDUCE_MOTION ? 1 : Math.min(8000, Math.max(1200, total / 0.7));
   const t0 = performance.now();
+  let last = t0;
 
   function step(now) {
+    // dt i bildrutor à 60 fps (som i main.js), för vändningen
+    const dt = Math.min(3, Math.max(0, now - last) / 16.667);
+    last = now;
     const u = Math.min(1, (now - t0) / duration);
     const d = easeInOut(u) * total;
     // vilket segment sträckan d hamnar i
@@ -46,7 +50,7 @@ export function drive(segs, end, after) {
     const f = lengths[i] ? (d - acc) / lengths[i] : 1;
     if (segs[i][3] !== undefined) state.headingTarget = segs[i][3];
     else if (lengths[i] > 0) state.headingTarget = to < from ? 1 : 0; // baklänges längs banan = vänd bil
-    stepHeading();
+    stepHeading(dt);
     state.poseRoute = routeKey;
     state.poseS = from + (to - from) * Math.min(1, f);
     if (u < 1) {

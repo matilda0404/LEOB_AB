@@ -8,7 +8,7 @@
 import { REDUCE_MOTION } from './config.js';
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state } from './state.js';
-import { routes, MARKS, arcRoute, fullSegment, stopAt } from './routes.js';
+import { routes, MARKS, ROUNDABOUT_ARMS, arcRoute, fullSegment, stopAt } from './routes.js';
 import {
   CHOICES,
   signButtons,
@@ -321,7 +321,7 @@ function updateScroll(dt) {
   const velocity = state.s - prev;
   if (velocity > 0.5) state.headingTarget = 0;
   else if (velocity < -0.5) state.headingTarget = 1;
-  stepHeading();
+  stepHeading(dt);
   state.poseRoute = state.route;
   state.poseS = Math.max(0, state.s);
 }
@@ -373,7 +373,7 @@ function loop(t) {
   if (state.mode === 'scroll') updateScroll(dt);
   updateOffice();
 
-  const p = placeVehicle();
+  const p = placeVehicle(dt);
   const stop = state.mode === 'drive' ? null : stopAt(state.route, state.s);
   if (stop !== state.curStop) {
     state.curStop = stop;
@@ -522,5 +522,29 @@ jumpCameraToCar();
 // allt är placerat: visa kartan (den döljs till dess för att undvika layoutskift, se layout.css)
 document.body.classList.add('ready');
 requestAnimationFrame(loop);
+
+/*
+ * Banorna genom rondellerna mäts upp i förväg, en i taget när webbläsaren har tid över och
+ * bilen står still. Annars mäts de vid första klicket på en skylt (mätt: ~65 ms med 4× strypt
+ * processor), vilket fördröjer körningens start med flera bildrutor.
+ */
+function warmArcRoutes() {
+  const pending = [];
+  for (const rb in ROUNDABOUT_ARMS) {
+    for (const from of ROUNDABOUT_ARMS[rb]) {
+      for (const to of ROUNDABOUT_ARMS[rb]) pending.push([rb, from, to]);
+    }
+  }
+  // Safari saknar requestIdleCallback
+  const whenIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 300));
+  const next = () => {
+    if (!pending.length) return;
+    const still = state.mode === 'scroll' && !state.speed && !state.parkAnim;
+    if (still) arcRoute(...pending.shift());
+    whenIdle(next);
+  };
+  whenIdle(next);
+}
+warmArcRoutes();
 
 initMenu();
