@@ -257,9 +257,21 @@
   }
 
   /* Klickytor på minst 44 px på skärmen (världen är skalad med --z) */
-  .tip,
   .pillbtn {
     min-height: calc(44px / var(--z, 0.8));
+  }
+
+  /* "Scrolla för att köra": normala pillerproportioner, klickytan når ändå 44 px via ::after */
+  .tip {
+    position: relative;
+    gap: calc(6px / var(--z, 0.8));
+    padding: calc(7px / var(--z, 0.8)) calc(13px / var(--z, 0.8));
+  }
+
+  .tip::after {
+    content: '';
+    position: absolute;
+    inset: calc(-6px / var(--z, 0.8)) 0;
   }
 
   /* Tillbaka-knappen ligger utanför världen och skalas inte */

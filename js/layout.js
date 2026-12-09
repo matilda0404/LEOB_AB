@@ -319,6 +319,8 @@ export function alignMobile() {
     if (!byId(id) || !CARDS[id]) return;
     placeCard(id, { x: alignX(camX) });
   });
+  // hjälteblocket får luft under menyn (32 px på skärmen) i stället för att ligga tryckt mot den
+  placeCard('c-hem', { y: Y(700) + Math.round(32 / z) });
 
   // olyckskortet går ut till menyns högerkant; tjänstekortet slutar före vägen (x=4300)
   const rightWorld = screenToWorldX(MOBILE_TJANSTER_X, contentRight() ?? innerWidth - 16, z);
