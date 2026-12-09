@@ -203,21 +203,31 @@
     transform: translateY(-7px) rotate(-45deg);
   }
 
+  /* Menyn glider in från höger under sidhuvudet. Höjden anges i stället för bottom eftersom
+     sidhuvudets backdrop-filter gör det till referensram för fixed-positionerade barn. */
   header.top nav .links {
-    display: none;
+    display: flex;
     position: fixed;
     top: 66px;
-    left: 0;
     right: 0;
+    width: min(82vw, 320px);
+    height: calc(100dvh - 66px);
     flex-direction: column;
-    padding: 8px 16px 16px;
+    padding: 8px max(16px, calc((100vw - 358px) / 2)) 16px 24px;
     background: rgba(1, 14, 14, 0.97);
-    border-bottom: 1px solid rgba(150, 173, 197, 0.25);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    border-left: 1px solid rgba(150, 173, 197, 0.25);
+    box-shadow: -14px 0 30px rgba(0, 0, 0, 0.45);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition:
+      transform 0.3s ease,
+      visibility 0s linear 0.3s;
   }
 
   header.top nav.open .links {
-    display: flex;
+    transform: none;
+    visibility: visible;
+    transition: transform 0.3s ease;
   }
 
   /* Ingen streckad linje i den utfällda menyn – aktiv länk blir gul i stället */

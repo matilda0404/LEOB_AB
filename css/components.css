@@ -829,11 +829,6 @@ body.ofz2 .ofline {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-/* "Välj väg" visas av JS vid korsningar */
-#choose {
-  opacity: 0;
-}
-
 /* ---------- Föraren som går till kontoret ---------- */
 #driver {
   position: absolute;
@@ -1361,11 +1356,6 @@ body.map-open #minimap {
 }
 
 /* JS-tillstånd – klasser och mått som js/ förutsätter (ägs av javascript-agenten) */
-
-/* "Välj väg" visas vid korsningar (main.js) */
-#choose.on {
-  opacity: 1;
-}
 
 /* Vägarbetsscenens storlek i världen; arbetaren är klickbar (scene.js) */
 #rscene {

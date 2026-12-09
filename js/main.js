@@ -226,12 +226,9 @@ function followFocus() {
 
 /* ================= Huvudloop ================= */
 
-const chooseEl = byId('choose');
 const carSayEl = byId('carSay');
 let lastTime = 0;
 let lastNode = null;
-let lastChoosing = null;
-let chooseKey = null; // senaste position för "Välj väg"-etiketten
 let carSayKey = null; // senaste position för bilens pratbubbla
 
 /** Vid vägens slut eller början: kör vidare genom rondellen (eller stanna). */
@@ -319,27 +316,13 @@ function updateScroll(dt) {
   state.poseS = Math.max(0, state.s);
 }
 
-/** Etiketter som följer bilen: "Välj väg" och pratbubblan. */
+/** Skyltarna vid korsningen lyser och pratbubblan följer bilen. */
 function updateLabels(p) {
   const node = nodeNow();
   if (node !== lastNode) {
     lastNode = node;
     for (const key in CHOICES)
       signButtons[key].classList.toggle('choose', CHOICES[key].node === node);
-  }
-
-  const choosing = node === 'RB2' || node === 'RB3' || node === 'J4';
-  if (choosing !== lastChoosing) {
-    lastChoosing = choosing;
-    chooseEl.classList.toggle('on', choosing);
-  }
-  if (choosing) {
-    const key = Math.round(p.x) + ',' + Math.round(p.y);
-    if (key !== chooseKey) {
-      chooseKey = key;
-      chooseEl.style.left = p.x - 60 + 'px';
-      chooseEl.style.top = p.y - 120 + 'px';
-    }
   }
 
   // pratbubblan följer bilen medan den visas (och placeras en sista gång när den döljs)

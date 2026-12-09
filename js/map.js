@@ -6,12 +6,12 @@ import { WORLD_W, WORLD_H } from './config.js';
 import { COLOR } from './colors.js';
 import { $, $$, SVG_NS } from './util.js';
 import { PARKING_ORDER } from './vehicles.js';
-import { LOT, stallX, stallY } from './parkingLot.js';
+import { stallX, stallY } from './parkingLot.js';
 import { CARDS } from './layout.js';
 import { SCENE } from './scene.js';
 import { viewport } from './camera.js';
 import { goStop } from './driving.js';
-import { STOP_NAMES, mapLabel, focusStopHeading } from './stops.js';
+import { STOP_NAMES, focusStopHeading } from './stops.js';
 import { state } from './state.js';
 
 const minimap = $('#minimap');
@@ -177,12 +177,12 @@ function openMap() {
     const [x, y, w, h] = CARDS[id];
     return [x + w / 2, y + h / 2];
   };
-  // en etikett per stopp (utom kontoret): åk dit och flytta fokus till kortets rubrik
-  for (const id of Object.keys(STOP_NAMES)) {
-    if (id === 'kontor') continue;
-    const [x, y] =
-      id === 'parkering' ? [LOT.x + LOT.w / 2, LOT.y + LOT.h / 2] : cardCenter(`c-${id}`);
-    addLabel(mapLabel(id), x, y, () => {
+  // en etikett per huvudsida (samma fyra som i menyn): åk dit och flytta fokus till kortets rubrik
+  for (const link of $$('header.top nav .links a')) {
+    const id = link.dataset.go || link.dataset.act;
+    if (!STOP_NAMES[id]) continue;
+    const [x, y] = cardCenter(`c-${id}`);
+    addLabel(link.textContent.trim(), x, y, () => {
       goStop(id);
       focusStopHeading(id);
     });

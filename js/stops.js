@@ -3,17 +3,15 @@
  * var bilen är och startar olycksscenen första gången.
  */
 import { $, $$ } from './util.js';
+import { HEADER_H, isCompact } from './config.js';
 import { playSceneOnce } from './scene.js';
 import { CHOICES, signButtons } from './signs.js';
 
-/**
- * Stoppens namn: `name` läses upp ("Du är vid: …"), `map` är den kortare etiketten
- * på helskärmskartan om den skiljer sig. Ordningen är kartetiketternas ordning.
- */
+/** Stoppens namn: läses upp för skärmläsare ("Du är vid: …"). */
 export const STOP_NAMES = {
   hem: { name: 'Hem' },
-  om: { name: 'Om LEOB', map: 'Om oss' },
-  utland: { name: 'Sverige och utlandet', map: 'Sverige & utlandet' },
+  om: { name: 'Om LEOB' },
+  utland: { name: 'Sverige och utlandet' },
   akut: { name: 'Olycka' },
   tjanster: { name: 'Tjänster' },
   fordon: { name: 'Fordon' },
@@ -21,9 +19,6 @@ export const STOP_NAMES = {
   kontakt: { name: 'Kontakt' },
   kontor: { name: 'Kontoret' },
 };
-
-/** Etiketten för stoppet på helskärmskartan. */
-export const mapLabel = (id) => STOP_NAMES[id].map ?? STOP_NAMES[id].name;
 
 /** Fokus till rubriken i stoppets kort, utan scroll (rubriken blir fokuserbar från JS). */
 export function focusStopHeading(id) {
@@ -67,11 +62,38 @@ function hideSignsToCurrentPage(stopId) {
   }
 }
 
+/*
+ * Mobil/platta: stoppet börjar långt innan kortet syns, så kortet tänds först när det
+ * syns ordentligt (annars hinner upplysningen ske utanför bild).
+ */
+let currentStop = null;
+const inView = new Set();
+
+function updateLit() {
+  cards.forEach((card) => {
+    const belongs = !!currentStop && cardBelongsTo(card, currentStop.id);
+    card.classList.toggle('lit', belongs && (!isCompact() || inView.has(card)));
+  });
+}
+
+const visibility = new IntersectionObserver(
+  (entries) => {
+    for (const entry of entries) {
+      const shown = entry.intersectionRect.height;
+      const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds.height) * 0.6;
+      if (entry.isIntersecting && shown >= needed) inView.add(entry.target);
+      else inView.delete(entry.target);
+    }
+    updateLit();
+  },
+  { rootMargin: `-${HEADER_H}px 0px 0px 0px`, threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] },
+);
+cards.forEach((card) => visibility.observe(card));
+
 /** Anropas när bilen kommer till ett nytt stopp (eller lämnar alla, stop = null). */
 export function onStop(stop) {
-  cards.forEach((card) => {
-    card.classList.toggle('lit', !!stop && cardBelongsTo(card, stop.id));
-  });
+  currentStop = stop;
+  updateLit();
   menuLinks.forEach((link) => {
     const on = !!stop && (link.dataset.sec || '').split(' ').includes(stop.id);
     link.classList.toggle('on', on);
