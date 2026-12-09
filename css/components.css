@@ -476,6 +476,7 @@ body.ofz2 #ofBack {
   font-weight: 600;
   font-size: var(--fs-text);
   color: var(--color-accent);
+  line-height: 1.25;
 }
 
 /* ---------- Kontakt ---------- */

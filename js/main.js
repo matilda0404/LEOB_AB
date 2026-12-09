@@ -380,9 +380,15 @@ function loop(t) {
     onStop(stop);
   }
 
-  // kameran glider mot målet (snabbare under körning)
+  // kameran glider mot målet (snabbare under körning och direkt efter en körning)
   const [tx, ty, tz] = camTarget(p);
-  const k = REDUCE_MOTION ? 1 : 1 - Math.pow(1 - (state.mode === 'drive' ? 0.1 : 0.05), dt);
+  if (
+    state.camCatchUp &&
+    (state.mode !== 'scroll' || (Math.abs(tx - state.cam.x) < 2 && Math.abs(ty - state.cam.y) < 2))
+  )
+    state.camCatchUp = false;
+  const rate = state.camCatchUp ? 0.2 : state.mode === 'drive' ? 0.1 : 0.05;
+  const k = REDUCE_MOTION ? 1 : 1 - Math.pow(1 - rate, dt);
   state.zoom += (tz - state.zoom) * k;
   if (Math.abs(tz - state.zoom) < 2e-4) state.zoom = tz;
   const cam = state.cam;

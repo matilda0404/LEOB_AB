@@ -5,7 +5,7 @@
 import { IS_MOBILE, Y, baseZoom, isCompact, isMobile, screenToWorldX } from './config.js';
 import { byId, contentLeft } from './util.js';
 import { PARKING_ORDER } from './vehicles.js';
-import { placeCard } from './layout.js';
+import { CARDS, placeCard } from './layout.js';
 
 /** Parkeringsytan i världen. */
 export const LOT = { x: 1032, y: Y(5150), w: 708, h: 450 };
@@ -24,11 +24,14 @@ export const AISLE_Y = Y(5290);
 /** Mitten på övre raden (spegling av nedre raden kring körbanan). */
 export const STALL_Y_UPPER = 2 * AISLE_Y - STALL_Y;
 
+/** Mobil: parkeringens minsta bredd (tre platser). */
+const MOBILE_LOT_W = 3 * STALL_W + 20;
+
 if (TWO_ROWS) {
   // rubriken ligger inne i parkeringsytan
   LOT.y = STALL_Y_UPPER - 110 - 250;
   LOT.h = STALL_Y + 160 - LOT.y;
-  LOT.w = 3 * STALL_W + 20;
+  LOT.w = MOBILE_LOT_W;
 }
 
 /** x för första platsens mitt (sätts av alignLot). */
@@ -45,6 +48,8 @@ export function alignLot() {
   if (isMobile()) {
     const left = contentLeft();
     LOT.x = left != null ? Math.round(screenToWorldX(1700, left, baseZoom())) : 1032;
+    // lika bred som Fordon-kortet ovanför (platserna centreras i den bredare ytan)
+    LOT.w = Math.max(MOBILE_LOT_W, CARDS['c-fordon'][2]);
   } else if (isCompact()) {
     LOT.x = 1032;
   } else {
@@ -52,7 +57,7 @@ export function alignLot() {
     if (left == null) return;
     LOT.x = Math.round(screenToWorldX(CAM_X, left, baseZoom()));
   }
-  firstStallX = LOT.x + 64;
+  firstStallX = LOT.x + 64 + (TWO_ROWS ? (LOT.w - MOBILE_LOT_W) / 2 : 0);
 
   const sign = byId('c-lot');
   if (!sign) return;

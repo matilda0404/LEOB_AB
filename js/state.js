@@ -23,6 +23,7 @@ export const state = {
   hLock: false, // låst vågrät kamera under pågående körning
   signFocus: null, // skylten (nyckel i CHOICES) som har tangentbordsfokus – kameran visar den
   nextLock: false, // nästa körning ska ha låst kamera
+  camCatchUp: false, // efter en körning: kameran glider snabbt till sidans läge
 
   /* Fordon och parkering */
   driving: 'montage1', // fordonet man kör

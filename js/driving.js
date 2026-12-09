@@ -58,6 +58,7 @@ export function drive(segs, end, after) {
       state.poseRoute = state.route;
       state.poseS = state.s;
       state.mode = 'scroll';
+      state.camCatchUp = true; // kortet ska synas direkt, inte glida in långsamt
       if (after) after();
     }
   }
