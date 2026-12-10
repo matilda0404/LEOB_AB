@@ -39,9 +39,12 @@ export const state = {
   officeAuto: false, // kör automatiskt fram till kontoret
   officeToken: 0, // räknare som avbryter gamla väntelopar
   officeY: null, // kontorsbyggnadens y (sätts av layoutPeople på desktop)
+  officeYardY: null, // gårdens y när byggnaden är högre än standard (platta)
 
   worldDrawn: false, // världen har ritats första gången
 };
 
 /** Kontorets y-koordinat med standardvärde. */
 export const officeY = () => state.officeY || 1080;
+/** Gårdens överkant: byggnaden växer uppåt när officeY flyttas upp (platta), gården står still. */
+export const officeYardY = () => state.officeYardY ?? officeY() + 250;

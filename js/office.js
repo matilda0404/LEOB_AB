@@ -2,11 +2,18 @@
  * Inzoomning på kontoret i slutet av Kontakt-vägen: kameran zoomar in på
  * personkorten och bakgrunden dämpas (klasserna ofz/ofz2 på body).
  */
-import { HEADER_H, OFFICE, OFFICE_LIT_WINDOWS, isCompact, officeWindows } from './config.js';
+import {
+  HEADER_H,
+  OFFICE,
+  OFFICE_LIT_WINDOWS,
+  isCompact,
+  isMobile,
+  officeWindows,
+} from './config.js';
 import { $, $$, byId, contentLeft, contentRight } from './util.js';
 import { firstS } from './geometry.js';
 import { routes } from './routes.js';
-import { state, officeY } from './state.js';
+import { state, officeY, officeYardY } from './state.js';
 
 const backButton = byId('ofBack');
 const driver = byId('driver');
@@ -22,7 +29,7 @@ let cardKey = null;
 
 /** Sträckan där bilen parkerar framför kontoret. */
 export const officeParkS = () =>
-  firstS(routes.K, (p) => p.x > OFFICE.roadX - 40 && p.y <= officeY() + 300);
+  firstS(routes.K, (p) => p.x > OFFICE.roadX - 40 && p.y <= officeYardY() + 50);
 
 /** "Tillbaka till vägen"-knappen linjerar mot menyns högerkant. */
 function positionBackButton() {
@@ -53,6 +60,9 @@ export function layoutOfficeZoom() {
   const vw = innerWidth;
   const vh = innerHeight;
   const oy = officeY();
+  // platta med högre byggnad: visa personkorten ovanför och byggnaden ned till gården
+  // mobil: korten staplade ovanför byggnaden. Platta och större: zooma in som på desktop.
+  const stacked = isCompact() && isMobile();
   const y0 = oy + 140;
   for (let round = 0; round < 10; round++) {
     let y1 = oy + 360;
@@ -60,12 +70,12 @@ export function layoutOfficeZoom() {
       if (card.offsetHeight) y1 = Math.max(y1, card.offsetTop + card.offsetHeight + 10);
     });
     const zoom = Math.min(
-      (vw - 40) / (isCompact() ? OFFICE.w : 560),
+      (vw - 40) / (stacked ? OFFICE.w : 560),
       (vh - HEADER_H - 40) / (y1 - y0),
       3,
     );
-    zoomView = { x: isCompact() ? OFFICE.x + OFFICE.w / 2 : OFFICE.roadX, y: (y0 + y1) / 2, zoom };
-    if (isCompact() || !widenCards(zoom, oy)) return;
+    zoomView = { x: stacked ? OFFICE.x + OFFICE.w / 2 : OFFICE.roadX, y: (y0 + y1) / 2, zoom };
+    if (stacked || !widenCards(zoom, oy)) return;
   }
 }
 

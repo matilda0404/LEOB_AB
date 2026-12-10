@@ -236,6 +236,8 @@ const PEOPLE_CARD_W = 168;
 const PEOPLE_CARD_GAP = 12;
 const PEOPLE_ROW_W = 3 * PEOPLE_CARD_W + 2 * PEOPLE_CARD_GAP;
 const CONTACT_GAP = 30;
+const OFFICE_H = 250; // byggnadens höjd (proportionerna behålls)
+const TABLET_CONTACT_BOTTOM = 1305; // kontaktkortets nederkant på platta, strax ovanför vägräcket
 
 /**
  * Personkorten (.pcard) vid kontoret.
@@ -254,6 +256,40 @@ export function layoutPeople() {
   if (!cards.length) return false;
 
   if (isCompact()) {
+    // platta: kontaktkortet i innehållets vänsterkant med nederkanten ovanför vägen;
+    // byggnaden flyttas upp så att dess överkant linjerar med kortets överkant
+    let officeMoved = false;
+    if (!isMobile() && contact && contact.offsetHeight) {
+      const z = baseZoom();
+      const x = Math.round(screenToWorldX(4016, contentLeft(), z));
+      const top = Math.round(TABLET_CONTACT_BOTTOM - contact.offsetHeight);
+      placeCard('c-kontakt', { x, y: top });
+      // byggnaden behåller sina proportioner; gården (och infarten) börjar under den
+      const yard = top + OFFICE_H;
+      if (state.officeY !== top || state.officeYardY !== yard) {
+        state.officeY = top;
+        state.officeYardY = yard;
+        officeMoved = true;
+      }
+      // personkorten som på desktop: i rad under kontorets fönster (vidgas vid inzoomning)
+      cards.forEach((card) => {
+        card.style.width = (WIDTH - 2 * GAP) / 3 + 'px';
+        card.style.minHeight = '0px';
+      });
+      const h = Math.max(...cards.map((card) => card.offsetHeight));
+      const startX = OFFICE.roadX - PEOPLE_ROW_W / 2;
+      cards.forEach((card, i) => {
+        card.style.minHeight = h + 'px';
+        card.style.top = top + 400 + 'px';
+        card.style.width = PEOPLE_CARD_W + 'px';
+        card.style.left = startX + i * (PEOPLE_CARD_W + PEOPLE_CARD_GAP) + 'px';
+      });
+      return officeMoved;
+    } else if (state.officeYardY !== null) {
+      state.officeY = null;
+      state.officeYardY = null;
+      officeMoved = true;
+    }
     let y = BOTTOM;
     for (let i = cards.length - 1; i >= 0; i--) {
       const card = cards[i];
@@ -262,7 +298,7 @@ export function layoutPeople() {
       card.style.top = y + 'px';
       y -= GAP;
     }
-    return false;
+    return officeMoved;
   }
 
   // mät korten i tredjedelsbredd och ge alla samma höjd
@@ -285,6 +321,10 @@ export function layoutPeople() {
   });
 
   let officeMoved = false;
+  if (state.officeYardY !== null) {
+    state.officeYardY = null;
+    officeMoved = true;
+  }
   if (state.officeY !== top) {
     state.officeY = top;
     officeMoved = true;

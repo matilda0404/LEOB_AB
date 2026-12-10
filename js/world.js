@@ -26,7 +26,7 @@ import { CARDS } from './layout.js';
 import { CHOICES } from './signs.js';
 import { SCENE } from './scene.js';
 import { LOT, STALL_W, STALL_Y, STALL_Y_UPPER, TWO_ROWS, firstStallX } from './parkingLot.js';
-import { officeY } from './state.js';
+import { officeY, officeYardY } from './state.js';
 
 const svg = byId('roadSvg');
 
@@ -46,8 +46,8 @@ export function drawWorld() {
     x: OFFICE.x,
     y: oy,
     w: OFFICE.w,
-    yardY: oy + 250,
-    yardH: OFFICE.yardBottom - (oy + 250),
+    yardY: officeYardY(),
+    yardH: OFFICE.yardBottom - officeYardY(),
   };
 
   let roads = drawRoadNetwork();

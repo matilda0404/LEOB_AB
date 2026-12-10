@@ -106,6 +106,8 @@ export function makeMap() {
   const copy = $('#roadSvg').cloneNode(true);
   copy.removeAttribute('id');
   copy.setAttribute('xmlns', SVG_NS);
+  // kontorets inzoomningslager (dämpning och linjer) styrs av CSS som inte följer med kopian
+  copy.querySelectorAll('.ofdim, .ofline').forEach((el) => el.remove());
   const extras = document.createElementNS(SVG_NS, 'g');
   extras.innerHTML =
     PARKING_ORDER.map((id) => {
