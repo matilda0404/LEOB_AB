@@ -5,7 +5,7 @@
  * OBS: ordningen på initieringen och på layoutstegen vid storleksändring är
  * densamma som i originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
  */
-import { REDUCE_MOTION } from './config.js';
+import { REDUCE_MOTION, breakpoint, START_BREAKPOINT } from './config.js';
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state } from './state.js';
 import { routes, MARKS, ROUNDABOUT_ARMS, arcRoute, fullSegment, stopAt } from './routes.js';
@@ -472,6 +472,11 @@ function onResize() {
   if (!resizeFrame) resizeFrame = requestAnimationFrame(layoutAfterResize);
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    // över en brytpunkt byggs världen (vägar, skyltlägen, kortbredder) annorlunda: ladda om
+    if (breakpoint() !== START_BREAKPOINT) {
+      location.reload();
+      return;
+    }
     // i en bakgrundsflik väntar requestAnimationFrame – layouten måste vara klar före omritningen
     if (resizeFrame) {
       cancelAnimationFrame(resizeFrame);

@@ -31,10 +31,10 @@ let cardKey = null;
 export const officeParkS = () =>
   firstS(routes.K, (p) => p.x > OFFICE.roadX - 40 && p.y <= officeYardY() + 50);
 
-/** "Tillbaka till vägen"-knappen linjerar mot menyns högerkant. */
+/** "Tillbaka till vägen"-knappen linjerar mot logotypens vänsterkant. */
 function positionBackButton() {
-  const right = contentRight();
-  if (right != null) backButton.style.right = Math.max(12, innerWidth - right) + 'px';
+  const left = contentLeft();
+  if (left != null) backButton.style.left = Math.max(12, left) + 'px';
 }
 
 /** Kopplar "Tillbaka"-knappen, Escape och storleksändring. */

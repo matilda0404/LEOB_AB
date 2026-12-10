@@ -41,6 +41,16 @@ export const isDesktop = () => MQ_DESKTOP.matches;
 /** Mobil (<700 px) vid sidladdning. */
 export const IS_MOBILE = isMobile();
 
+/** Brytpunktens namn (mobil, platta, laptop, desktop). */
+export const breakpoint = () => {
+  if (isMobile()) return 'mobile';
+  if (isCompact()) return 'tablet';
+  return isDesktop() ? 'desktop' : 'laptop';
+};
+
+/** Brytpunkten då sidan laddades – vägar, skyltar och kort byggs för den. */
+export const START_BREAKPOINT = breakpoint();
+
 /** Användaren vill ha minimal rörelse: animationer hoppas över. */
 export const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

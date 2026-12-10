@@ -76,7 +76,7 @@ export function positionCards() {
   const SMALL = {
     'c-hem': [2040, 700, 480],
     'c-om': [2230, 2420, 600],
-    'c-utland': [2030, 3020, IS_MOBILE ? 600 : 395],
+    'c-utland': [2030, 2970, IS_MOBILE ? 600 : 395], // platta: luft ovanför Fordon-skylten
     'c-akut': [3780, 2990, IS_MOBILE ? 740 : 520],
     'c-tjanster': [3790, 4130, IS_MOBILE ? 560 : 590],
     'c-fordon': [1280, 4240, 520],
@@ -170,12 +170,17 @@ export function applyDesktop() {
   anchorAkut();
 }
 
-/** Platta 700–899: hero-texten börjar vid innehållsbredden (650 px). */
+/** Platta 700–899: hero-texten och Fordon-kortet börjar i innehållets vänsterkant. */
 export function applyTablet() {
   if (isMobile() || !isCompact()) return;
   const vw = innerWidth;
   const z = baseZoom();
   placeCard('c-hem', { x: Math.round(2400 + ((vw - 650) / 2 - vw / 2) / z) });
+  const left = contentLeft();
+  if (left == null) return;
+  // Fordon-kortet breddas fram till vägen (x ≈ 1940) så att galleriets bildtexter får plats
+  const fordonX = Math.round(screenToWorldX(1700, left, z));
+  placeCard('c-fordon', { x: fordonX, w: Math.min(780, 1880 - fordonX) });
 }
 
 /** Under 1200 px: Om-kortets högerkant linjerar mot menyns högerkant. */

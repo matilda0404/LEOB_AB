@@ -330,7 +330,49 @@ export function snapSigns() {
   }
   topAlign(['R3S', 'R3T']);
   if (isMobile()) topAlign(['R2F', 'R2T']);
+  keepPlatesOffRoad(['R3S', 'R3T'], asphalt);
   syncPoles();
+}
+
+/**
+ * Plattan får inte täcka en väg (t.ex. den lodräta vägen till höger om nedre rondellen
+ * på platta): skjut skylten inåt, mot sin stolpes sida, tills plattan står fri.
+ */
+function keepPlatesOffRoad(keys, asphalt) {
+  const svg = byId('roadSvg');
+  if (!asphalt.length || !svg.createSVGPoint) return;
+  const pt = svg.createSVGPoint();
+  const onRoad = (x, y) => {
+    pt.x = x;
+    pt.y = y;
+    return asphalt.some((shape) =>
+      shape.stroke ? shape.el.isPointInStroke(pt) : shape.el.isPointInFill(pt),
+    );
+  };
+  keys.forEach((key) => {
+    const c = CHOICES[key];
+    const el = signButtons[key];
+    if (!el || !c.rect) return;
+    const top = c.rect.y + 18 * SIGN_SCALE;
+    const bottom = c.rect.y + 90 * SIGN_SCALE;
+    const step = c.dir === 'right' ? -4 : 4;
+    const blocked = (x0) => {
+      for (let y = top; y <= bottom; y += 6) {
+        for (let x = x0; x <= x0 + c.width; x += 6) {
+          if (onRoad(x, y)) return true;
+        }
+      }
+      return false;
+    };
+    let x = c.rect.x;
+    for (let i = 0; i < 80 && blocked(x); i++) x += step;
+    if (x === c.rect.x) return;
+    // en extra marginal så att plattan inte nuddar vägkanten
+    x += step * 3;
+    c.at[0] = Math.round(x + c.postX);
+    el.style.left = x + 'px';
+    c.rect.x = x;
+  });
 }
 
 /*
