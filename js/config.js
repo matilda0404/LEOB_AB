@@ -24,14 +24,19 @@ export const viewWidth = () => viewSize.w;
 export const viewHeight = () => viewSize.h;
 
 /*
- * Brytpunkter för aktuell fönsterbredd (läses vid varje anrop).
- * Mobil < 700, platta 700–899, laptop 900–1199, desktop >= 1200 – samma som i CSS.
+ * Brytpunkter: mobil < 700, platta 700–899, laptop 900–1199, desktop >= 1200.
+ * Avläses med exakt samma mediafrågor som i CSS (responsive.css). innerWidth är ett
+ * heltal, men fönstret kan vara t.ex. 899,2 px brett vid webbläsarzoom – då måste JS och
+ * CSS ändå hamna i samma läge. Att läsa .matches tvingar inte fram layout.
  */
-export const isMobile = () => viewWidth() < 700;
+const MQ_MOBILE = matchMedia('(max-width: 699.98px)');
+const MQ_COMPACT = matchMedia('(max-width: 899.98px)');
+const MQ_DESKTOP = matchMedia('(min-width: 1200px)');
+export const isMobile = () => MQ_MOBILE.matches;
 /** Mobil eller platta (< 900 px). */
-export const isCompact = () => viewWidth() < 900;
-export const isLaptop = () => viewWidth() >= 900 && viewWidth() < 1200;
-export const isDesktop = () => viewWidth() >= 1200;
+export const isCompact = () => MQ_COMPACT.matches;
+export const isLaptop = () => !MQ_COMPACT.matches && !MQ_DESKTOP.matches;
+export const isDesktop = () => MQ_DESKTOP.matches;
 
 /** Mobil (<700 px) vid sidladdning. */
 export const IS_MOBILE = isMobile();

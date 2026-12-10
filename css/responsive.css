@@ -27,7 +27,7 @@
 }
 
 /* ---------- Laptop 900–1199: innehållsbredd 850 px ---------- */
-@media (min-width: 900px) and (max-width: 1199px) {
+@media (min-width: 900px) and (max-width: 1199.98px) {
   header.top {
     padding: 0 calc((100vw - 850px) / 2);
   }
@@ -46,7 +46,7 @@
 }
 
 /* ---------- Mobil och platta < 900 ---------- */
-@media (max-width: 899px) {
+@media (max-width: 899.98px) {
   /* Mindre typskala: det som är 18 på desktop blir 14 */
   :root {
     --fs-heading: calc(18px / var(--z, 0.8));
@@ -121,7 +121,7 @@
 }
 
 /* ---------- Platta 700–899: hela menyn behålls, innehållsbredd 650 px ---------- */
-@media (min-width: 700px) and (max-width: 899px) {
+@media (min-width: 700px) and (max-width: 899.98px) {
   header.top {
     padding: 0 calc((100vw - 650px) / 2);
   }
@@ -145,7 +145,7 @@
 }
 
 /* ---------- Mobil < 700 ---------- */
-@media (max-width: 699px) {
+@media (max-width: 699.98px) {
   /* Fast innehållsbredd 358 px */
   header.top {
     padding: 0 max(16px, calc((100vw - 358px) / 2));
