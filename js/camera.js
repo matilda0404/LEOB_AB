@@ -22,7 +22,7 @@ import {
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
 import { CHOICES } from './signs.js';
-import { CARDS, desktopLock, mobileHome } from './layout.js';
+import { CARDS, desktopLock, mobileHome, mobileKontakt } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { officeView } from './office.js';
@@ -82,6 +82,11 @@ function focusRects() {
     case 'parkering':
       return [LOT];
     case 'kontakt':
+      if (isMobile()) {
+        // kameran räknas från kortets grundläge och flyttas sedan upp lika mycket (camTarget)
+        const [kx, ky, kw, kh] = CARDS['c-kontakt'];
+        return [rect(kx, ky + mobileKontakt.shift, kw, kh)];
+      }
       return state.compact
         ? [card('c-kontakt')]
         : [card('c-kontakt'), rect(OFFICE.x, officeY(), OFFICE.w, 250)];
@@ -205,7 +210,11 @@ export function camTarget(p) {
     return [lock.home, clampCam(v, p.x, p.y + Math.sin(a) * 120 * ahead, p)[1], bz];
   }
 
-  if (rects && state.compact) return compactTarget(v, bz, p, rects);
+  if (rects && state.compact) {
+    const target = compactTarget(v, bz, p, rects);
+    if (isMobile() && state.curStop?.id === 'kontakt') target[1] -= mobileKontakt.shift;
+    return target;
+  }
 
   // fri körning: titta 120 px framåt i färdriktningen
   const ahead = 1 - 2 * p.e;

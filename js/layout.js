@@ -76,7 +76,7 @@ export function positionCards() {
   const SMALL = {
     'c-hem': [2040, 700, 480],
     'c-om': [2230, 2420, 600],
-    'c-utland': [2030, 2970, IS_MOBILE ? 600 : 395], // platta: luft ovanför Fordon-skylten
+    'c-utland': IS_MOBILE ? [2030, 3020, 600] : [1893, 3180, 590], // platta: som laptop men högre upp
     'c-akut': [3780, 2990, IS_MOBILE ? 740 : 520],
     'c-tjanster': [3790, 4130, IS_MOBILE ? 560 : 590],
     'c-fordon': [1280, 4240, 520],
@@ -170,6 +170,8 @@ export function applyDesktop() {
   anchorAkut();
 }
 
+const UTLAND_RIGHT = 2483; // platta: Utland-kortets högerkant (före vägen)
+
 /** Platta 700–899: hero-texten och Fordon-kortet börjar i innehållets vänsterkant. */
 export function applyTablet() {
   if (isMobile() || !isCompact()) return;
@@ -178,6 +180,9 @@ export function applyTablet() {
   placeCard('c-hem', { x: Math.round(2400 + ((vw - 650) / 2 - vw / 2) / z) });
   const left = contentLeft();
   if (left == null) return;
+  // Utland: högerkanten före vägen ned från Hem; vänsterkanten tidigast i innehållets kant
+  const utlandX = Math.max(UTLAND_RIGHT - 590, Math.round(screenToWorldX(homeCamX(), left, z)));
+  placeCard('c-utland', { x: utlandX, w: UTLAND_RIGHT - utlandX });
   // Fordon-kortet breddas fram till vägen (x ≈ 1940) så att galleriets bildtexter får plats
   const fordonX = Math.round(screenToWorldX(1700, left, z));
   placeCard('c-fordon', { x: fordonX, w: Math.min(780, 1880 - fordonX) });
@@ -365,6 +370,22 @@ export function alignHomeButton() {
   const plateTop = k.y + 18 * SIGN_SCALE; // skyltplattan börjar 18 enheter ned i skyltens SVG
   mobileHome.shift = Math.max(0, Math.round(baseY + top - plateTop));
   placeCard('c-hem', { y: baseY - mobileHome.shift });
+  alignKontakt();
+}
+
+/**
+ * Mobil: kontaktkortet flyttas upp så att det slutar ovanför vägen (y ≈ 1340). Kameran
+ * följer med (se camera.js) så att kortets överkant står kvar i bild; kontoret får hamna lägre.
+ */
+const KONTAKT_Y = 600;
+const KONTAKT_BOTTOM = 1290;
+export const mobileKontakt = { shift: 0 };
+
+function alignKontakt() {
+  const el = byId('c-kontakt');
+  if (!el || !el.offsetHeight) return;
+  mobileKontakt.shift = Math.max(0, KONTAKT_Y + el.offsetHeight - KONTAKT_BOTTOM);
+  placeCard('c-kontakt', { y: KONTAKT_Y - mobileKontakt.shift });
 }
 
 export function alignMobile() {
